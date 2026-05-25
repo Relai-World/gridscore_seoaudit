@@ -84,7 +84,7 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = resolvePath(import.meta.url, "..", "public");
+  const distPath = resolvePath(import.meta.url, "..", "dist", "public");
 
   if (!fs.existsSync(distPath)) {
     console.warn(`⚠️ Build directory not found: ${distPath}`);
