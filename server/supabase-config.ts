@@ -7,7 +7,7 @@ import { sql } from './db-sql';
 dotenv.config();
 
 // Use environment variables for Supabase connection with fallback to hardcoded values
-const supabaseUrl = process.env.SUPABASE_URL || 'https://ihraowxbduhlichzszgk.supabase.co';
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://ihraowxbduhlichzszgk.supabase.co';
 
 // Prefer SUPABASE_SERVICE_ROLE_KEY for backend access (bypasses RLS)
 // Fallback to SUPABASE_KEY if service role key not provided

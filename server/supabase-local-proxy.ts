@@ -491,7 +491,8 @@ export async function supabaseProxyHandler(req: Request, res: ExpressResponse) {
   
   // Reconstruct full query string for the handler
   const queryString = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
-  const fullUrl = `https://ihraowxbduhlichzszgk.supabase.co/rest/v1/${tableName}${queryString}`;
+  const baseDbUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://ihraowxbduhlichzszgk.supabase.co';
+  const fullUrl = `${baseDbUrl}/rest/v1/${tableName}${queryString}`;
 
   const requestInit: RequestInit = {
     method: req.method,

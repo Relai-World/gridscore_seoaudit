@@ -1,3 +1,7 @@
+import dns from 'dns';
+// Force IPv6 lookup first to resolve address resolution issue with db.ssjxbhukenmaujanimci.supabase.co
+dns.setDefaultResultOrder('ipv6first');
+
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 import { localPostgrestHandler } from './supabase-local-proxy';
