@@ -99,6 +99,7 @@ import { getPropertyGridScoreHandler, getBulkGridScoresHandler, updateGridScores
 import cors from 'cors';
 import path from 'path';
 import { supabaseProxyHandler } from "./supabase-local-proxy";
+import { sql } from './db-sql';
 import { getPropertyStatsHandler } from "./api/property-stats";
 import { resolvePath } from './utils/path-utils';
 import { getEncryptedPropertiesHandler, decodePropertyDataHandler } from "./api/encrypted-properties";
@@ -402,6 +403,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Health check endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
+  });
+
+  // Database debug endpoint
+  app.get('/api/db-debug', async (req: Request, res: Response) => {
+    const dbUrl = process.env.DATABASE_URL || '';
+    const maskedUrl = dbUrl.replace(/:([^:@]+)@/, ':****@');
+
+    try {
+      // 1. Test connection
+      await sql`SELECT 1`;
+      
+      // 2. Get list of tables
+      const tables = await sql`
+        SELECT tablename 
+        FROM pg_catalog.pg_tables 
+        WHERE schemaname = 'public'
+      `;
+      const tableNames = tables.map(t => t.tablename);
+
+      // 3. Get list of views/matviews
+      const matviews = await sql`
+        SELECT matviewname FROM pg_catalog.pg_matviews
+      `;
+      const views = await sql`
+        SELECT viewname FROM pg_catalog.pg_views WHERE schemaname = 'public'
+      `;
+      const viewNames = [
+        ...matviews.map(v => v.matviewname),
+        ...views.map(v => v.viewname)
+      ];
+
+      // 4. Test query properties_hyderabad_projects_mvv
+      let viewQueryError = null;
+      let rowCount = 0;
+      try {
+        const countRes = await sql`SELECT COUNT(*) FROM properties_hyderabad_projects_mvv`;
+        rowCount = parseInt(countRes[0].count, 10);
+      } catch (err: any) {
+        viewQueryError = err.message || err;
+      }
+
+      res.json({
+        status: 'success',
+        databaseUrl: maskedUrl,
+        connection: 'connected',
+        tables: tableNames,
+        views: viewNames,
+        mvQuery: {
+          success: !viewQueryError,
+          rowCount,
+          error: viewQueryError
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        status: 'error',
+        databaseUrl: maskedUrl,
+        connection: 'failed',
+        error: error.message || error
+      });
+    }
   });
 
   // Database status endpoint for troubleshooting
