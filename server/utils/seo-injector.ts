@@ -77,7 +77,7 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
     if (propertyMatch) {
       const propertyId = propertyMatch[1];
       const { data: property, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('*')
         .eq('id', propertyId)
         .single();
@@ -92,7 +92,7 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
         let relatedLinks: { text: string; url: string }[] = [];
         try {
           const { data: related } = await supabase
-            .from('unified_data')
+            .from('unified_data_DataType_Raghu')
             .select('id, projectname, AreaName, Area, location')
             .eq('AreaName', area)
             .neq('id', propertyId)

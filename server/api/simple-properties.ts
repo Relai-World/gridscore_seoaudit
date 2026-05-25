@@ -2,10 +2,10 @@ import { Request, Response } from 'express';
 import { getAllPropertiesForListing } from '../supabase-raghu-storage';
 import { obfuscatePropertyDataResponse } from '../antiScraping';
 
-// Simple properties endpoint for /properties-hyderabad: uses unified_data with minimal columns
+// Simple properties endpoint for /properties-hyderabad: uses unified_data_DataType_Raghu with minimal columns
 export async function getSimplePropertiesHandler(req: Request, res: Response) {
   try {
-    console.log('Fetching properties from Supabase unified_data (listing columns only)...');
+    console.log('Fetching properties from Supabase unified_data_DataType_Raghu (listing columns only)...');
     console.log('Request query params:', req.query);
 
     // Get search query if provided

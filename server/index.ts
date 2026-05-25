@@ -188,7 +188,7 @@ app.use((req, res, next) => {
   res.header('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
   res.header('X-Frame-Options', 'SAMEORIGIN');
-  res.header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://cdn.clarity.ms https://www.google-analytics.com https://ssl.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://lh3.googleusercontent.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://maps.googleapis.com https://navaneeth03.app.n8n.cloud https://www.googletagmanager.com https://www.clarity.ms https://dc.services.visualstudio.com https://www.google-analytics.com https://region1.analytics.google.com https://crm.zoho.in https://crm.zoho.com; frame-src https://www.googletagmanager.com https://www.youtube.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://crm.zoho.in https://crm.zoho.com; upgrade-insecure-requests;");
+  res.header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://cdn.clarity.ms https://www.google-analytics.com https://ssl.google-analytics.com https://connect.facebook.net https://googleads.g.doubleclick.net https://*.google.com https://*.googleadservices.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://lh3.googleusercontent.com https://www.google.com https://googleads.g.doubleclick.net https://www.facebook.com https://stats.g.doubleclick.net https://www.google-analytics.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://maps.googleapis.com https://navaneeth03.app.n8n.cloud https://www.googletagmanager.com https://www.clarity.ms https://dc.services.visualstudio.com https://www.google-analytics.com https://region1.analytics.google.com https://crm.zoho.in https://crm.zoho.com https://www.google.com https://analytics.google.com https://*.googleadservices.com https://googleads.g.doubleclick.net https://www.facebook.com; frame-src https://www.googletagmanager.com https://www.youtube.com https://www.google.com https://bid.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self' https://crm.zoho.in https://crm.zoho.com; upgrade-insecure-requests;");
 
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
@@ -295,7 +295,7 @@ app.use((req, res, next) => {
     // console.log('🔄 Initializing MongoDB connection...');
     // await initializeDatabase();
     // console.log('✅ MongoDB connected successfully!');
-    console.log('✅ Using Supabase database (unified_data table)');
+    console.log('✅ Using Supabase database (unified_data_DataType_Raghu table)');
 
     // Add SEO routes BEFORE other routes to ensure they're not caught by Vite
     app.use('/', seoRoutes);
@@ -379,7 +379,7 @@ app.use((req, res, next) => {
             resolved = true;
             isStarting = false;
             console.log(`🚀 Server is running on port ${port}`);
-            console.log("📊 Database: Supabase PostgreSQL (unified_data)");
+            console.log("📊 Database: Supabase PostgreSQL (unified_data_DataType_Raghu)");
             console.log("🌐 Environment:", app.get("env"));
             console.log("🔗 External URL: Available for deployment");
             console.log("🛠️  Deployment mode:", forceDevMode ? "Replit (forced development)" : "Standard");

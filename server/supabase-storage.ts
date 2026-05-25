@@ -133,7 +133,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   // ============================================
-  // PROPERTY METHODS (using unified_data table)
+  // PROPERTY METHODS (using unified_data_DataType_Raghu table)
   // ============================================
   async getAllProperties(filters?: {
     search?: string;
@@ -150,9 +150,9 @@ export class SupabaseStorage implements IStorage {
     possessionTimeline?: string;
   }, listView?: boolean): Promise<IProperty[]> {
     try {
-      let query = supabase.from('unified_data').select('*');
+      let query = supabase.from('unified_data_DataType_Raghu').select('*');
 
-      // Apply filters (using unified_data column names)
+      // Apply filters (using unified_data_DataType_Raghu column names)
       if (filters?.search) {
         const searchTerm = filters.search.toLowerCase();
         query = query.or(`projectname.ilike.%${searchTerm}%,buildername.ilike.%${searchTerm}%,projectlocation.ilike.%${searchTerm}%,areaname.ilike.%${searchTerm}%`);
@@ -167,7 +167,7 @@ export class SupabaseStorage implements IStorage {
       }
 
       if (filters?.minPrice) {
-        // unified_data uses baseprojectprice as text, need to cast
+        // unified_data_DataType_Raghu uses baseprojectprice as text, need to cast
         query = query.filter('baseprojectprice', 'gte', filters.minPrice.toString());
       }
 
@@ -214,7 +214,7 @@ export class SupabaseStorage implements IStorage {
 
       if (!data) return [];
 
-      // Transform unified_data to match IProperty interface
+      // Transform unified_data_DataType_Raghu to match IProperty interface
       // Use the existing mapping from supabase-unified-storage
       return data.map((item: any) => {
         // Use the same mapping logic as supabaseUnifiedStorage
@@ -228,11 +228,11 @@ export class SupabaseStorage implements IStorage {
 
   async getPropertyById(id: string): Promise<IProperty | null> {
     try {
-      // unified_data uses bigint id
+      // unified_data_DataType_Raghu uses bigint id
       const numericId = parseInt(id, 10);
       
       let { data, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('*')
         .eq('id', isNaN(numericId) ? id : numericId)
         .single();
@@ -251,7 +251,7 @@ export class SupabaseStorage implements IStorage {
       const propertyData = this.transformPropertyToUnifiedData(property);
 
       const { data, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .insert(propertyData)
         .select()
         .single();
@@ -313,7 +313,7 @@ export class SupabaseStorage implements IStorage {
         }));
 
         const { data, error } = await supabase
-          .from('unified_data')
+          .from('unified_data_DataType_Raghu')
           .insert(transformedBatch)
           .select();
 
@@ -339,7 +339,7 @@ export class SupabaseStorage implements IStorage {
       // Store images in amenities_raw_data as JSON
       const numericId = parseInt(id, 10);
       const { data: existing } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('amenities_raw_data')
         .eq('id', isNaN(numericId) ? id : numericId)
         .single();
@@ -356,7 +356,7 @@ export class SupabaseStorage implements IStorage {
       rawData.images = images;
 
       const { error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .update({ 
           amenities_raw_data: JSON.stringify(rawData),
           amenities_updated_at: new Date().toISOString()
@@ -374,7 +374,7 @@ export class SupabaseStorage implements IStorage {
     try {
       const numericId = parseInt(id, 10);
       const { error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .update({ 
           google_place_location: `${latitude},${longitude}`,
           google_maps_location: `${latitude},${longitude}`
@@ -391,7 +391,7 @@ export class SupabaseStorage implements IStorage {
   async getUniquePropertyTypes(): Promise<{ propertyType: string }[]> {
     try {
       const { data, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('project_type')
         .not('project_type', 'is', null);
 
@@ -584,7 +584,7 @@ export class SupabaseStorage implements IStorage {
   // ============================================
   // HELPER METHODS - TRANSFORM DATA
   // ============================================
-  // Transform unified_data to IProperty (using same logic as supabase-unified-storage)
+  // Transform unified_data_DataType_Raghu to IProperty (using same logic as supabase-unified-storage)
   private transformUnifiedDataToProperty(u: any): IProperty {
     const safeParseInt = (val: string | null | undefined): number | undefined => {
       if (!val) return undefined;
@@ -699,7 +699,7 @@ export class SupabaseStorage implements IStorage {
     } as unknown as IProperty;
   }
 
-  // Legacy method - kept for compatibility but uses unified_data
+  // Legacy method - kept for compatibility but uses unified_data_DataType_Raghu
   private transformPropertyFromSupabase(data: any): IProperty {
     return this.transformUnifiedDataToProperty(data);
   }
@@ -804,7 +804,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   private transformPropertyToUnifiedData(property: any): any {
-    // Transform IProperty to unified_data format
+    // Transform IProperty to unified_data_DataType_Raghu format
     // Note: This is a simplified mapping - you may need to adjust based on your exact needs
     return {
       rera_number: property.reraNumber || property.RERA_Number,

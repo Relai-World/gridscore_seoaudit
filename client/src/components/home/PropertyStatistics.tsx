@@ -63,7 +63,7 @@ export default function PropertyStatistics() {
 
       while (true) {
         const { data, error } = await supabaseClient
-          .from('unified_data')
+          .from('unified_data_DataType_Raghu')
           .select('rera_number')
           .eq('city', 'Hyderabad')
           .range(offset, offset + batchSize - 1);

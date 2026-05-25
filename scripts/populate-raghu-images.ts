@@ -4,7 +4,7 @@
  * Images are ALREADY stored in Supabase Storage bucket `property_images/property_images/`.
  * This script simply:
  *   1. Lists all files in the Supabase Storage bucket
- *   2. Reads every row from "unified_data"
+ *   2. Reads every row from "unified_data_DataType_Raghu"
  *   3. Matches each property to its image files using the naming convention
  *   4. Writes the Supabase Storage public URLs into the `images` column
  *
@@ -19,7 +19,7 @@
  *
  * Prerequisites:
  *   - The `images` column must exist on the table:
- *       ALTER TABLE "unified_data"
+ *       ALTER TABLE "unified_data_DataType_Raghu"
  *       ADD COLUMN IF NOT EXISTS images text[];
  */
 
@@ -50,7 +50,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false },
 });
 
-const TABLE = 'unified_data';
+const TABLE = 'unified_data_DataType_Raghu';
 const STORAGE_BUCKET = 'property_images';
 const STORAGE_FOLDER = 'images/property_images'; // actual subfolder path inside bucket
 const DB_BATCH_SIZE = 1000;

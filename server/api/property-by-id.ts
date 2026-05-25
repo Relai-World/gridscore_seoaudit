@@ -19,9 +19,9 @@ export async function getPropertyById(req: Request, res: Response) {
       return res.status(400).json({ error: 'Invalid property ID' });
     }
 
-    // Always source from unified_data via Supabase unified storage
+    // Always source from unified_data_DataType_Raghu via Supabase unified storage
     let property: IProperty | Record<string, unknown> | null = null;
-    console.log(`[Property ID: ${id}] Fetching directly from unified_data...`);
+    console.log(`[Property ID: ${id}] Fetching directly from unified_data_DataType_Raghu...`);
     property = await supabaseUnifiedStorage.getUnifiedPropertyById(id);
 
     if (!property) {
@@ -187,7 +187,7 @@ export async function getPropertyById(req: Request, res: Response) {
     }
 
     // Return the response in the exact format requested (include AreaName for detail page)
-    // Fields are mapped from unified_data column names to the frontend property shape
+    // Fields are mapped from unified_data_DataType_Raghu column names to the frontend property shape
     const response = {
       _id: {
         $oid: (property as any)._id ? String((property as any)._id) : id
@@ -246,17 +246,17 @@ export async function getPropertyById(req: Request, res: Response) {
       google_place_rating: (property as any).google_place_rating ?? (property as any).rating ?? null,
       google_place_user_ratings_total: (property as any).google_place_user_ratings_total ?? (property as any).totalRatings ?? null,
 
-      // --- Amenities & description (from unified_data fallback) ---
+      // --- Amenities & description (from unified_data_DataType_Raghu fallback) ---
       amenities: (property as any).amenities ?? (property as any).external_amenities ?? null,
       description: (property as any).description ?? null,
       brochure: (property as any).brochure ?? (property as any).projectbrochure ?? null,
       aboutProject: (property as any).aboutProject ?? (property as any).notes_comments_on_lead_registration_workflow ?? null,
 
-      // --- Connectivity scores (from unified_data fallback) ---
+      // --- Connectivity scores (from unified_data_DataType_Raghu fallback) ---
       connectivity_score: (property as any).connectivity_score ?? null,
       amenities_score: (property as any).amenities_score ?? null,
 
-      // --- Nearby counts (from unified_data fallback) ---
+      // --- Nearby counts (from unified_data_DataType_Raghu fallback) ---
       hospitals_count: (property as any).hospitals_count ?? null,
       schools_count: (property as any).schools_count ?? null,
       restaurants_count: (property as any).restaurants_count ?? null,
@@ -265,7 +265,7 @@ export async function getPropertyById(req: Request, res: Response) {
       metro_stations_count: (property as any).metro_stations_count ?? null,
       railway_stations_count: (property as any).railway_stations_count ?? null,
 
-      // --- Nearest places (from unified_data fallback) ---
+      // --- Nearest places (from unified_data_DataType_Raghu fallback) ---
       nearest_hospitals: (property as any).nearest_hospitals ?? null,
       nearest_schools: (property as any).nearest_schools ?? null,
       nearest_restaurants: (property as any).nearest_restaurants ?? null,
@@ -274,7 +274,7 @@ export async function getPropertyById(req: Request, res: Response) {
       nearest_metro_station: (property as any).nearest_metro_station ?? null,
       nearest_railway_station: (property as any).nearest_railway_station ?? null,
 
-      // --- Project details (from unified_data fallback) ---
+      // --- Project details (from unified_data_DataType_Raghu fallback) ---
       totalUnits: (property as any).totalUnits ?? (property as any).total_number_of_units ?? null,
       totalTowers: (property as any).totalTowers ?? (property as any).number_of_towers ?? null,
       projectArea: (property as any).projectArea ?? (property as any).total_land_area ?? null,

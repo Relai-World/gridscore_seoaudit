@@ -1,17 +1,17 @@
 /**
  * Property detail fetch — direct Supabase only, no Express backend.
  *
- * RLS on unified_data is open (anon can read).
+ * RLS on unified_data_DataType_Raghu is open (anon can read).
  *
  * Strategy:
- * 1. Primary: fetch from unified_data by id, then aggregate all sibling rows
+ * 1. Primary: fetch from unified_data_DataType_Raghu by id, then aggregate all sibling rows
  *    by rera_number to collect all configurations and brochure.
  * 2. Fallback (id lives in MV but not base table): look up rera_number from MV, then fetch
- *    all matching rows from unified_data by that rera_number.
+ *    all matching rows from unified_data_DataType_Raghu by that rera_number.
  */
 import { supabaseClient } from './supabaseClient';
 
-const BASE_TABLE = 'unified_data';
+const BASE_TABLE = 'unified_data_DataType_Raghu';
 const MV_TABLE = 'properties_hyderabad_projects_mvv';
 
 export async function fetchPropertyById(id: string): Promise<{ property: Record<string, any> } | null> {
@@ -87,7 +87,7 @@ async function fetchSiblingsByRera(reraNumber: string | null, fallbackRow: any):
   return siblings;
 }
 
-/** Map rows from unified_data into the shape the detail page expects. */
+/** Map rows from unified_data_DataType_Raghu into the shape the detail page expects. */
 function mapBaseRowsToProperty(row: any, allRows: any[]): Record<string, any> {
   // Configurations — one entry per unique (bhk, sqfeet, price) combo
   const configKeys = new Set<string>();

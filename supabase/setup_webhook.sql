@@ -3,7 +3,7 @@
 
 CREATE OR REPLACE TRIGGER "grid_score_webhook_p02400005064"
   AFTER INSERT OR UPDATE
-  ON public."unified_data"
+  ON public."unified_data_DataType_Raghu"
   FOR EACH ROW
   WHEN (NEW.rera_number = 'P02400005064')
   EXECUTE FUNCTION supabase_functions.http_request(

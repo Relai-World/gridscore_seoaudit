@@ -34,20 +34,20 @@ CREATE INDEX IF NOT EXISTS idx_contact_inquiries_created_at ON contact_inquiries
 -- ============================================
 -- 3. UNIFIED_DATA TABLE (Properties)
 -- ============================================
--- Note: The unified_data table already exists in Supabase
+-- Note: The unified_data_DataType_Raghu table already exists in Supabase
 -- This section documents the table structure and creates indexes
 -- DO NOT CREATE THE TABLE - it already exists
 
--- Indexes for unified_data (if they don't exist)
-CREATE INDEX IF NOT EXISTS idx_unified_data_projectname ON unified_data(projectname);
-CREATE INDEX IF NOT EXISTS idx_unified_data_projectlocation ON unified_data(projectlocation);
-CREATE INDEX IF NOT EXISTS idx_unified_data_project_type ON unified_data(project_type);
-CREATE INDEX IF NOT EXISTS idx_unified_data_areaname ON unified_data(areaname);
-CREATE INDEX IF NOT EXISTS idx_unified_data_id ON unified_data(id);
-CREATE INDEX IF NOT EXISTS idx_unified_data_grid_score ON unified_data("GRID_Score");
+-- Indexes for unified_data_DataType_Raghu (if they don't exist)
+CREATE INDEX IF NOT EXISTS idx_unified_data_projectname ON unified_data_DataType_Raghu(projectname);
+CREATE INDEX IF NOT EXISTS idx_unified_data_projectlocation ON unified_data_DataType_Raghu(projectlocation);
+CREATE INDEX IF NOT EXISTS idx_unified_data_project_type ON unified_data_DataType_Raghu(project_type);
+CREATE INDEX IF NOT EXISTS idx_unified_data_areaname ON unified_data_DataType_Raghu(areaname);
+CREATE INDEX IF NOT EXISTS idx_unified_data_id ON unified_data_DataType_Raghu(id);
+CREATE INDEX IF NOT EXISTS idx_unified_data_grid_score ON unified_data_DataType_Raghu("GRID_Score");
 
--- Full-text search index for unified_data
-CREATE INDEX IF NOT EXISTS idx_unified_data_search ON unified_data USING GIN (
+-- Full-text search index for unified_data_DataType_Raghu
+CREATE INDEX IF NOT EXISTS idx_unified_data_search ON unified_data_DataType_Raghu USING GIN (
   to_tsvector('english', 
     COALESCE(projectname, '') || ' ' || 
     COALESCE(buildername, '') || ' ' || 
@@ -151,7 +151,7 @@ CREATE TRIGGER update_chat_conversations_updated_at BEFORE UPDATE ON chat_conver
 -- 8. ROW LEVEL SECURITY (RLS) POLICIES
 -- ============================================
 -- Enable RLS only on tables that need it
--- Note: unified_data table does NOT use RLS (public access for website)
+-- Note: unified_data_DataType_Raghu table does NOT use RLS (public access for website)
 
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contact_inquiries ENABLE ROW LEVEL SECURITY;
@@ -187,7 +187,7 @@ CREATE POLICY "Users can view messages in own conversations" ON chat_messages
 
 COMMENT ON TABLE users IS 'User accounts migrated from MongoDB';
 COMMENT ON TABLE contact_inquiries IS 'Contact form submissions migrated from MongoDB';
-COMMENT ON TABLE unified_data IS 'Property listings - uses existing unified_data table structure';
+COMMENT ON TABLE unified_data_DataType_Raghu IS 'Property listings - uses existing unified_data_DataType_Raghu table structure';
 COMMENT ON TABLE payment_transactions IS 'Payment transaction records migrated from MongoDB';
 COMMENT ON TABLE chat_conversations IS 'Chat conversation records migrated from MongoDB';
 COMMENT ON TABLE chat_messages IS 'Chat message records migrated from MongoDB';

@@ -58,11 +58,11 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
 
--- 2. Apply migrations to unified_data and unified_data
+-- 2. Apply migrations to unified_data_DataType_Raghu and unified_data_DataType_Raghu
 DO $$
 DECLARE
     t_name TEXT;
-    tables_to_fix TEXT[] := ARRAY['unified_data', 'unified_data'];
+    tables_to_fix TEXT[] := ARRAY['unified_data_DataType_Raghu', 'unified_data_DataType_Raghu'];
 BEGIN
     FOREACH t_name IN ARRAY tables_to_fix LOOP
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = t_name AND table_schema = 'public') THEN

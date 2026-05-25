@@ -608,7 +608,7 @@ export default function AllPropertiesPage() {
         for (let i = 0; i < missingReras.length; i += batchSize2) {
           const batch = missingReras.slice(i, i + batchSize2);
           const { data: gridRows } = await supabaseClient
-            .from('unified_data')
+            .from('unified_data_DataType_Raghu')
             .select('rera_number, GRID_Score, GRID_Score_Breakdown')
             .in('rera_number', batch);
           if (gridRows) {

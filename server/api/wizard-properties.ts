@@ -335,7 +335,7 @@ router.get('/unique-possession-dates', async (req, res) => {
   }
 });
 
-// Wizard helper endpoint: return full listing data from Raghu MV (unified_data via properties_hyderabad_listing_mv).
+// Wizard helper endpoint: return full listing data from Raghu MV (unified_data_DataType_Raghu via properties_hyderabad_listing_mv).
 // Single fast read from MV; the wizard does all filtering on the client.
 router.get('/raghu', async (_req, res) => {
   try {

@@ -155,7 +155,7 @@ conn = calculator.get_connection()
 results = []
 try:
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-        cur.execute("SELECT * FROM unified_data WHERE city = 'Hyderabad' ORDER BY id ASC LIMIT %s", (int("${limit}"),))
+        cur.execute("SELECT * FROM unified_data_DataType_Raghu WHERE city = 'Hyderabad' ORDER BY id ASC LIMIT %s", (int("${limit}"),))
         rows = cur.fetchall()
         for row in rows:
             row_dict = dict(row)
@@ -262,7 +262,7 @@ conn = calculator.get_connection()
 success = False
 try:
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-        cur.execute("SELECT rera_number FROM unified_data WHERE city = 'Hyderabad' ORDER BY id ASC LIMIT %s", (int("${limit}"),))
+        cur.execute("SELECT rera_number FROM unified_data_DataType_Raghu WHERE city = 'Hyderabad' ORDER BY id ASC LIMIT %s", (int("${limit}"),))
         rows = cur.fetchall()
         for row in rows:
             rera = row.get('rera_number')

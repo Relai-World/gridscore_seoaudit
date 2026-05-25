@@ -19,7 +19,7 @@ export async function debugPropertiesHandler(req: Request, res: Response) {
     const firstProperty = allProperties[0];
     
     // Data is already plain object from Supabase
-    // Cast to any to access Supabase unified_data fields that aren't in IProperty interface
+    // Cast to any to access Supabase unified_data_DataType_Raghu fields that aren't in IProperty interface
     // (e.g., google_place_name, google_place_address, etc.)
     const actualData: any = firstProperty;
     

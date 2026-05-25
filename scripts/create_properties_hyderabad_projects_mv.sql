@@ -40,7 +40,7 @@ WITH base AS (
     "GRID_Score",
     "GRID_Score_Breakdown",
     images
-  FROM "unified_data"
+  FROM "unified_data_DataType_Raghu"
   -- CITY FILTER: Only active Hyderabad properties
   WHERE TRIM(city) = 'Hyderabad'
     AND isavailable = 'active'

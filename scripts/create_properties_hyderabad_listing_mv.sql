@@ -1,5 +1,5 @@
 -- Materialized view for /properties-hyderabad page.
--- Source: base table unified_data (quote if your table has mixed-case name).
+-- Source: base table unified_data_DataType_Raghu (quote if your table has mixed-case name).
 -- Run this in Supabase SQL Editor, then refresh periodically:
 --   REFRESH MATERIALIZED VIEW properties_hyderabad_listing_mv;
 --   -- or with concurrent refresh (requires unique index below):
@@ -36,7 +36,7 @@ SELECT
   google_place_user_ratings_total,
   "GRID_Score"
 -- Use quoted name if your table has mixed case; otherwise use: FROM unified_data_datatype_raghu;
-FROM "unified_data";
+FROM "unified_data_DataType_Raghu";
 
 -- Optional: unique index so you can use REFRESH MATERIALIZED VIEW CONCURRENTLY
 CREATE UNIQUE INDEX IF NOT EXISTS properties_hyderabad_listing_mv_id_idx

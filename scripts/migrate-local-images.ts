@@ -39,7 +39,7 @@ async function migrateImages() {
     // 2. Fetch all properties
     // We only need id, projectname, and maybe location/buildername to match
     const { data: properties, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('id, projectname, areaname, projectlocation, buildername, amenities_raw_data');
 
     if (error) {
@@ -110,7 +110,7 @@ async function migrateImages() {
 
             // 5. Update Database
             const { error: updateError } = await supabase
-                .from('unified_data')
+                .from('unified_data_DataType_Raghu')
                 .update({ amenities_raw_data: JSON.stringify(rawData) })
                 .eq('id', property.id);
 

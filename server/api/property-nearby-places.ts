@@ -87,8 +87,8 @@ export async function getPropertyNearbyPlaces(req: Request, res: Response) {
       transitPoints: []
     };
     
-    // Cast property to any to access Supabase unified_data fields
-    // These fields (nearest_hospitals, hospitals_count, etc.) exist in the unified_data table
+    // Cast property to any to access Supabase unified_data_DataType_Raghu fields
+    // These fields (nearest_hospitals, hospitals_count, etc.) exist in the unified_data_DataType_Raghu table
     // but are not part of the IProperty interface, so we use type assertion
     const prop = property as any;
     

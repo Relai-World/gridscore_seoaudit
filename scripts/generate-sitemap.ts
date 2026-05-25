@@ -66,10 +66,10 @@ async function generateSitemap() {
     }
 
     // 2. Properties
-    console.log('Fetching properties from unified_data...');
+    console.log('Fetching properties from unified_data_DataType_Raghu...');
     const properties = await sql`
       SELECT id, projectname, updatedat, createdat 
-      FROM unified_data
+      FROM unified_data_DataType_Raghu
     `;
 
     if (properties && properties.length > 0) {
@@ -84,7 +84,7 @@ async function generateSitemap() {
         sitemap += `  <url>\n    <loc>${baseUrl}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
       }
     } else {
-      console.log('⚠️ No properties found in unified_data.');
+      console.log('⚠️ No properties found in unified_data_DataType_Raghu.');
     }
 
     // 3. SEO Landing Pages (area × config × budget)

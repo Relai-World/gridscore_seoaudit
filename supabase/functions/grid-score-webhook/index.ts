@@ -236,7 +236,7 @@ serve(async (req) => {
     console.log("Updating record", record.rera_number, "with score", mainScore);
 
     const { error } = await supabase
-      .from('unified_data')
+      .from('unified_data_DataType_Raghu')
       .update(updateData)
       .eq('rera_number', record.rera_number);
 

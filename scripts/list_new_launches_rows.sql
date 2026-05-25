@@ -1,7 +1,7 @@
 -- Rows that appear on /all-properties?possession=new-launches (and /properties-hyderabad?possession=new-launches).
 -- Run in Supabase SQL Editor.
 -- Uses same logic as the app: valid coordinates, possession in next 3–6 months, project name in new-launches list.
--- Replace "unified_data" with unified_data_datatype_raghu if your table name is lowercase.
+-- Replace "unified_data_DataType_Raghu" with unified_data_datatype_raghu if your table name is lowercase.
 
 WITH possession_parsed AS (
   SELECT
@@ -15,7 +15,7 @@ WITH possession_parsed AS (
       WHEN possession_date ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}$' THEN date_trunc('month', TO_DATE(possession_date, 'DD/MM/YY'))::date
       ELSE NULL
     END AS possession_month
-  FROM "unified_data"
+  FROM "unified_data_DataType_Raghu"
   WHERE possession_date IS NOT NULL AND trim(possession_date) <> ''
 ),
 new_launches_list AS (

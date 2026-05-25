@@ -133,7 +133,7 @@ function mapRaghuRowToProperty(r: RaghuRow): Record<string, unknown> {
 }
 
 /**
- * Fetch all rows from unified_data with only listing-needed columns.
+ * Fetch all rows from unified_data_DataType_Raghu with only listing-needed columns.
  * Returns array of property-shaped objects (grouping by project is done in simple-properties).
  */
 export async function getAllPropertiesForListing(filters?: { search?: string }): Promise<Record<string, unknown>[]> {

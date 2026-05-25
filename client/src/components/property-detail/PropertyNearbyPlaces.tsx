@@ -24,7 +24,7 @@ interface PropertyNearbyPlacesProps {
   propertyName: string;
   showTransportationOnly?: boolean;
 
-  // Aggregated counts from unified_data
+  // Aggregated counts from unified_data_DataType_Raghu
   hospitals_count?: string | number | null;
   shopping_malls_count?: string | number | null;
   schools_count?: string | number | null;
@@ -34,7 +34,7 @@ interface PropertyNearbyPlacesProps {
   metro_stations_count?: string | number | null;
   railway_stations_count?: string | number | null;
 
-  // Nearest places (stored as text containing JSON-like arrays in unified_data)
+  // Nearest places (stored as text containing JSON-like arrays in unified_data_DataType_Raghu)
   nearest_hospitals?: string | null;
   nearest_shopping_malls?: string | null;
   nearest_schools?: string | null;
@@ -86,7 +86,7 @@ function safeParsePlaces(raw: string | null | undefined): PlaceDetail[] {
       .map((p: any) => ({
         name: String(p.name ?? '').trim(),
         distance: typeof p.distance === 'string' ? `${p.distance} km` : String(p.distance ?? ''),
-        duration: '', // Duration not available in unified_data; we keep it blank for now
+        duration: '', // Duration not available in unified_data_DataType_Raghu; we keep it blank for now
         rating: typeof p.rating === 'number' ? p.rating : p.rating ? Number(p.rating) : undefined,
       }))
       .filter(p => p.name);
@@ -165,7 +165,7 @@ function PropertyNearbyPlaces({
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   useEffect(() => {
-    // Build amenities data purely from unified_data columns passed in props
+    // Build amenities data purely from unified_data_DataType_Raghu columns passed in props
     try {
       const amenities: PlaceCategory[] = [];
 

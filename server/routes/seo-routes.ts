@@ -116,7 +116,7 @@ router.get('/sitemap.xml', async (req, res) => {
     // 2. Properties (from Supabase)
     try {
       const { data: properties, error } = await supabase
-        .from('unified_data')
+        .from('unified_data_DataType_Raghu')
         .select('id, projectname, updatedat, createdat');
       
       if (!error && properties) {
