@@ -1,0 +1,30 @@
+# Relai - Genuine, Smarter, and End-to-End Real Estate Services in Hyderabad
+
+Relai is a data-driven, client-first real estate buying and advisory platform based in Hyderabad, India. We help home buyers and investors discover the best RERA-approved properties through a unique blend of data, technology, and expert guidance.
+
+## Key Platform Features
+
+- **GRID Score**: Genuine Real-estate Index by Data. A rigorous proprietary scoring model that rates residential projects based on commute times, builder reputation, pricing competitiveness, construction quality, customer feedback, regulatory safety, and infrastructure proximity.
+- **Dual-Mode Evaluation**: Projects are evaluated separately under "Best for Living" (End-User mode) and "Best for Investment" (Investor mode) to match user intent.
+- **No Commission, No Persuasion**: Fully aligned with the buyer. Relai offers neutral, verified, and evidence-backed advice.
+- **Tools**: Features integrated real estate tools including an EMI Calculator and Area Converter.
+
+## Primary Routes & Sitemap Map
+
+- **Homepage**: https://www.relai.world/
+  *Discover smarter real estate, search properties, and explore the GRID scoring methodology.*
+- **Properties (Hyderabad)**: https://www.relai.world/properties-hyderabad
+  *Browse, filter, and compare RERA-verified residential projects in Hyderabad.*
+- **About Us**: https://www.relai.world/about-us
+  *Learn about Relai's mission, background, leadership team, and RERA registration (Reg: A02400004462).*
+- **Real Estate Blog**: https://www.relai.world/blog
+  *Market trends, NRI investment guides, regulatory updates, and expert property insights.*
+- **Tools - EMI Calculator**: https://www.relai.world/tools/loan-calculator
+  *Calculate home loan monthly payments and export breakdowns to PDF.*
+- **Tools - Area Converter**: https://www.relai.world/tools/area-converter
+  *Convert between standard Indian real estate units (Sq. Yards, Sq. Feet, Gunta, Acre, Ankanam).*
+
+## Crawler Directives
+
+- Sitemap: https://www.relai.world/sitemap.xml
+- Contact: connect@relai.world

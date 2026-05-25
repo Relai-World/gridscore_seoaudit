@@ -1,0 +1,82 @@
+Create a system to generate SEO-friendly URL slugs for real estate properties with the following requirements:
+
+CURRENT FORMAT:
+/property/{propertyId}
+
+REQUIRED FORMAT:
+/property/hyderabad/{project-name-slug}/{propertyId}
+
+IMPLEMENTATION REQUIREMENTS:
+
+1. URL Slug Generation:
+   - City is STATIC: "hyderabad" (hardcoded)
+   - Convert project name to URL-friendly slug (lowercase, hyphens for spaces, remove special characters)
+   - Combine: hyderabad/{project-name-slug}/{propertyId}
+   - Example: /property/hyderabad/pbel-city-tower-p/69172d8c7b1e0bb7b76ea6f1
+
+2. SEO Metadata Generation:
+   For each property, generate:
+   
+   a) Title Tag Format:
+   "{Project Name}, {Locality}, Hyderabad | Relai"
+   Example: "PBEL City Tower P, Kokapet, Hyderabad | Relai"
+   
+   b) Meta Description Format:
+   "Find your right home at {Project Name} by {Builder Name}, located in {Locality}, Hyderabad. View complete details on Relai & talk to our expert today."
+   Example: "Find your right home at PBEL City Tower P by INDIS APPA TWO PROJECTS PRIVATE LIMITED, located in Kokapet, Hyderabad. View complete details on Relai & talk to our expert today."
+
+3. Data Mapping Needed:
+   - Property ID
+   - Project Name (convert to slug)
+   - Locality (for meta description)
+   - Builder Name (for meta description)
+   - City: ALWAYS "Hyderabad" (hardcoded)
+
+4. Technical Implementation:
+   - Create a function: generatePropertySlug(propertyData)
+   - Create a function: generateSEOMetadata(propertyData)
+   - Update routing to handle the new URL structure
+   - Implement 301 redirects from old URLs (/property/{id}) to new URLs (/property/hyderabad/{slug}/{id})
+   - Ensure backward compatibility for existing property IDs
+
+5. Example Data Structure:
+```javascript
+const propertyData = {
+  id: "69172d8c7b1e0bb7b76ea6f1",
+  projectName: "PBEL City Tower P",
+  locality: "Kokapet",
+  builderName: "INDIS APPA TWO PROJECTS PRIVATE LIMITED",
+  reraNumber: "P02400003490"
+};
+
+// Should generate:
+// URL: /property/hyderabad/pbel-city-tower-p/69172d8c7b1e0bb7b76ea6f1
+// Title: "PBEL City Tower P, Kokapet, Hyderabad | Relai"
+// Meta: "Find your right home at PBEL City Tower P by INDIS APPA TWO PROJECTS PRIVATE LIMITED, located in Kokapet, Hyderabad. View complete details on Relai & talk to our expert today."
+```
+
+6. Slug Generation Rules:
+   - Convert to lowercase
+   - Replace spaces with hyphens
+   - Remove special characters (keep only alphanumeric and hyphens)
+   - Remove multiple consecutive hyphens
+   - Trim hyphens from start and end
+   
+   Examples:
+   - "PBEL City Tower P" → "pbel-city-tower-p"
+   - "Brigade Gateway" → "brigade-gateway"
+   - "My Home Bhooja & Mangala" → "my-home-bhooja-mangala"
+
+7. Additional Considerations:
+   - Handle duplicate project names by appending locality if needed
+   - Add canonical URLs to prevent duplicate content issues
+   - Update sitemap with new URL structure
+   - Update all internal links to use new format
+   - City is always "hyderabad" - no city extraction needed
+
+Please provide the code implementation for:
+1. Slug generation function
+2. SEO metadata generation function
+3. Frontend routing updates
+4. Backend API endpoint updates
+5. Redirect logic from old to new URLs

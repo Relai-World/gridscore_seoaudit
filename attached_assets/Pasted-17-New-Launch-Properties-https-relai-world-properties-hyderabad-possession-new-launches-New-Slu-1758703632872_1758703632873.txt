@@ -1,0 +1,31 @@
+17. New Launch Properties – https://relai.world/properties-hyderabad?possession=new-launches
+New Slug: /new-launch-properties-hyderabad
+ Title Tag: New Launch Properties in Hyderabad | Upcoming Projects – Relai
+ Meta Description: Explore new launch properties in Hyderabad with Relai. Find upcoming residential and commercial projects with expert guidance and exclusive buyer benefits.
+
+18. Ready to Move Properties – https://relai.world/properties-hyderabad?possession=ready-to-move
+New Slug: /ready-to-move-properties-hyderabad
+ Title Tag: Ready to Move Properties in Hyderabad | Flats & Villas – Relai
+ Meta Description: Discover ready-to-move-in properties in Hyderabad. Choose from verified flats, villas, and gated communities with Relai’s expert support and resale assistance.
+
+19. Pet-Friendly Properties – https://relai.world/properties-hyderabad?filter=pet-friendly
+New Slug: /pet-friendly-properties-hyderabad
+ Title Tag: Pet-Friendly Homes in Hyderabad | Apartments & Villas – Relai
+ Meta Description: Looking for a pet-friendly property in Hyderabad? Relai helps you find apartments and villas designed with your pets in mind.
+
+20. Real Estate Basics Guide – https://relai.world/guides/real-estate-basics-101
+New Slug: /guides/real-estate-basics
+ Title Tag: Real Estate Basics 101 | Beginner’s Guide – Relai
+ Meta Description: New to real estate? Read Relai’s Real Estate Basics 101 guide to understand key concepts, terms, and processes before investing in property.
+
+
+21. Property Buying Checklist – https://relai.world/guides/property-buying-checklist
+New Slug: /guides/property-buying-checklist-hyderabad
+ Title Tag: Property Buying Checklist in Hyderabad | Step-by-Step Guide – Relai
+ Meta Description: Use Relai’s property buying checklist to make smarter decisions. From documentation to legal checks, ensure your Hyderabad property purchase is stress-free.
+
+22. Blog – https://relai.world/blog
+Slug: /blog (Keep as is)
+ Title Tag: Relai Real Estate Blog | Trends, Guides & Market Insights
+ Meta Description: Stay updated with Relai’s real estate blog. Explore Hyderabad market trends, investment tips, NRI guides, and property insights from industry experts.
+

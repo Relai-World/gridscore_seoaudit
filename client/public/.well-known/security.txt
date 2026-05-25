@@ -1,0 +1,5 @@
+Contact: mailto:security@relai.world
+Contact: https://www.relai.world/contact-us
+Expires: 2027-05-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://www.relai.world/.well-known/security.txt

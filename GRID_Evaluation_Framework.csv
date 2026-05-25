@@ -1,0 +1,22 @@
+RELAI GRID SCORING FRAMEWORK V2.1 — FIELD ARCHITECTURE
+Generated for Stakeholder Evaluation | Hyderabad Market
+
+#,DB Field Name,Category,Data Type,Scoring Rule,EU Weight,INV Weight
+1,google_place_location,Location & Commute,JSON Lat/Lng,"Live Google Maps driving time to HITEC/Financial District. <15min=2.5, <30=2.0, <45=1.5, <60=1.0, >60=0.5",2.5,1.5
+2,connectivity_score,Location & Commute,Numeric 0-100,Fallback if API skipped. Scaled: (score/100) x 2.5,2.5,1.5
+3,buildername,Builder Track Record,Text,"Tier 1 Builders (My Home, Aparna, Prestige etc.) = 1.5 pts. Tier 2 = 1.0 pts. Others = 0.5 pts",2.0,2.0
+4,builder_completed_properties,Builder Track Record,Numeric,>5 completed projects = full reliability fallback applied,2.0,2.0
+5,baseprojectprice,Price Competitiveness,Numeric,Evaluated against area micro-market average pricing benchmarks,2.0,2.0
+6,price_per_sft,Price Competitiveness,Numeric,Compared to local area per-sqft averages for value scoring,2.0,2.0
+7,amenities_score,Construction & Amenities,Numeric 0-100,Scaled: (score/100) x 1.5 max pts,1.5,1.5
+8,communitytype,Living Experience,Text,Gated Community = 1.2 pts. Standalone = 0.8 pts,1.5,1.0
+9,verified,Regulatory Safety,Text,Hard gate. Verified=true AND status=Submitted = 1.0 pts. Otherwise 0.5 pts,1.0,0.5
+10,status,Regulatory Safety,Text,Project submission/approval status check,1.0,0.5
+11,google_place_rating,Customer Feedback,Numeric 1-5,Scaled: (rating/5.0) x 1.0 max pts. Fallback = 0.8 pts,1.0,1.0
+12,investment_yield,Investment Potential,Numeric %,">8% = 2.5 pts, >5% = 2.0 pts, >3% = 1.5 pts, else = 1.0 pts. Fallback = 1.5 pts",1.0,2.5
+13,nearest_metro_station,Metro & Future Infra,Text,Text presence check for metro proximity bonus,0.5,1.0
+14,metro_stations_count,Metro & Future Infra,Numeric,">3 stations nearby = 0.5 pts, 1-3 = 0.3 pts, else 0.2 pts",0.5,1.0
+15,aqi_index,Air Quality (AQI),Numeric,"<=50=0.5, <=100=0.4, <=150=0.3, >150=0.2 pts. Fallback = 0.4 pts",0.5,0.5
+16,water_score,Water Security,Numeric 0-10,Scaled: (score/10) x 0.5 max pts. Fallback = 0.4 pts,0.5,0.5
+
+TOTAL NORMALIZED SCORE,,,,Final score normalized to 10.0 using Persona Weights,15.0 pts raw,15.0 pts raw

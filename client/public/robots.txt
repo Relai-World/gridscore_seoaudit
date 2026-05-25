@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /property-debug/
+Disallow: /database-inspection
+Disallow: /agent/
+Disallow: /api/
+
+Sitemap: https://www.relai.world/sitemap.xml

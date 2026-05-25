@@ -1,0 +1,168 @@
+Page Blueprint: Expert Property Guidance (Landing Page)
+1. Hero Section (Top Fold)
+Goal: Instantly capture attention and communicate clarity.
+Content Elements:
+Headline: “Confused by too many property options? Let experts shortlist the right ones for you.”
+
+
+Subtext: “Our local experts help you compare, shortlist, and visit only the properties that truly match your needs — saving your time, effort, and money.”
+
+
+CTA Buttons:
+“Book a Free Expert Session” (scrolls to form)
+“Chat with AI Relai Genie” (WhatsApp deep link)
+Visual: An illustration or photo transition showing confusion turning into clarity with Relai expert guidance.
+
+2. The Real Problem (Pain Section)
+Goal: Make users relate emotionally to real estate pain points.
+Suggested Copy:
+“Buying a home in today’s market isn’t easy. Every brochure looks perfect — until you visit the site. You can’t visit every project, but you can’t take chances either.
+ Most buyers struggle because:
+They rely on brochures instead of real insights.
+They spend weekends on endless site visits.
+They get biased advice from brokers focused on closing deals.”
+Bridge Sentence:
+“Relai solves this by helping you make decisions based on data, not guesswork.”
+
+
+3. Savings Comparison Widget (New Section #1 — Insert Here)
+
+(Adapted from the first Propsoch image you shared)
+Title: “Save 20+ weekends and 100+ hours by buying smarter with Relai”
+ Subtext: “Here’s how Relai helps you skip the chaos and focus only on properties that match your needs perfectly.”
+Stage
+Old Way
+With Relai
+Time Saved
+Property Search
+30 hrs
+ 1 hrs
+24 hrs
+Relevant Visits
+20 hrs
+20 hrs
+0
+Irrelevant Visits
+50 hrs
+0 hrs
+50 hrs
+Deep Research
+25 hrs
+0 hrs
+25 hrs
+Builder Talks
+25 hrs
+10 hrs
+15 hrs
+Total
+150 hrs
+36 hrs
+114 hrs saved
+
+Right Side:
+ → A compact testimonial block (1 quote only):
+“Found my home in 3 weeks instead of 3 months — Relai’s approach saved me time and endless confusion.”
+ — Harish R., Hyderabad Homebuyer
+Transitional Line:
+ “Every hour you save brings you closer to peace of mind — and a smarter investment.”
+
+https://www.propsoch.com/loyalty-reward-calculator
+
+
+
+4. What We Do Differently
+Goal: Establish credibility and show how Relai simplifies the journey.
+4 Pillar Cards:
+Personalized Property Matches – We don’t show you 100s of listings. We curate the right few.
+End-to-End Guidance – From shortlisting to negotiation, handled by Real Estate experts.
+Market-Backed Advice – Real numbers, verified projects, unbiased insights.
+Zero Pressure, Always – You decide; we simply guide.
+Optional Social Proof:
+“1000+ buyers across Hyderabad found their ideal home with Relai.”
+
+5. How It Works (Step-by-Step Section)
+Goal: Simplify the Relai process visually.
+Tell us what you’re looking for — through the form or WhatsApp Genie.
+We shortlist verified options — based on your preferences and data.
+You visit only the top matches — saving time and confusion.
+We guide you till you buy confidently — including negotiation and paperwork.
+Visual Style: Timeline or flow graphic.
+
+6. ROI Value Calculator (New Section #2 — Insert Here)
+
+(Adapted from second Propsoch reference)
+Title: “You’re about to invest ₹1 Cr+. Don’t do it blindly.”
+ Subtext: “Use our simple ROI calculator to see what you gain with expert guidance — in time, money, and peace of mind.”
+Inputs (interactive widget):
+Budget range slider
+
+
+Monthly income slider
+
+
+Results Panel (dynamic text):
+“Estimated Financial Savings: ₹5.85 Lakhs”
+
+
+“Time Reclaimed: 114 hours”
+
+
+“Your Peace of Mind: Simply Priceless”
+
+
+CTA: “Book My Expert Session →”
+Transitional Line:
+ “Because when it comes to property, the smallest decisions can make the biggest difference.”
+
+
+
+7. Why Homebuyers Trust Relai
+Goal: Build trust through social proof and data.
+Include:
+Short testimonials from buyers.
+
+
+Stats like:
+90% of clients finalize within 3 site visits.
+4.8★ average satisfaction rating.
+
+8. The Expert Property Guidance Section (Main CTA Block)
+Goal: Encourage immediate action through clarity and reassurance.
+Heading: “Your Personalized Property Journey Starts Here.”
+Keep the existing card layout you shared (with all its content) and expand the form slightly:
+Form Fields:
+Your Name
+WhatsApp Number
+Email Address
+Session Date
+Session Time
+Enquiry Section (new addition) – Open text field labeled:
+ “Tell us what kind of help you’re looking for (e.g., confused between projects, need expert shortlisting, etc.)”
+Below Form:
+ Reassurance tags:
+✅ Free Consultation
+✅ No Pressure
+✅ Expert Advice
+✅ Zero Spam
+
+
+Optional CTA Reminder (merged from old section 7):
+“Still exploring? Let’s make your next move the right one.”
+ Buttons (if needed at bottom of the same card):
+“Get Property Suggestions” (scrolls to form top)
+“Chat with an Expert” (WhatsApp link)
+
+9. SEO and Content Strategy Notes (for development use)
+Primary Keywords:
+Hyderabad property guidance
+Buy property in Hyderabad
+Real estate experts Hyderabad
+Home buying consultation Hyderabad
+Secondary Keywords:
+Personalized property advice
+Site visit assistance
+Property shortlisting service
+
+
+
+

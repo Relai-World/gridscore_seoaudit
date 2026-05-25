@@ -1,0 +1,24 @@
+-- Add SEO and additional fields to blogposts table
+ALTER TABLE blogposts
+ADD COLUMN IF NOT EXISTS meta_title TEXT,
+ADD COLUMN IF NOT EXISTS meta_description TEXT,
+ADD COLUMN IF NOT EXISTS focus_keyword TEXT,
+ADD COLUMN IF NOT EXISTS seo_keywords TEXT[],
+ADD COLUMN IF NOT EXISTS canonical_url TEXT,
+
+ADD COLUMN IF NOT EXISTS og_title TEXT,
+ADD COLUMN IF NOT EXISTS og_description TEXT,
+ADD COLUMN IF NOT EXISTS og_image TEXT,
+ADD COLUMN IF NOT EXISTS og_type TEXT DEFAULT 'article',
+
+ADD COLUMN IF NOT EXISTS twitter_title TEXT,
+ADD COLUMN IF NOT EXISTS twitter_description TEXT,
+ADD COLUMN IF NOT EXISTS twitter_image TEXT,
+ADD COLUMN IF NOT EXISTS twitter_card TEXT DEFAULT 'summary_large_image',
+
+ADD COLUMN IF NOT EXISTS meta_robots TEXT DEFAULT 'index, follow',
+ADD COLUMN IF NOT EXISTS featured_image_alt TEXT,
+ADD COLUMN IF NOT EXISTS reading_time INTEGER,
+ADD COLUMN IF NOT EXISTS is_indexed BOOLEAN DEFAULT true,
+ADD COLUMN IF NOT EXISTS is_followed BOOLEAN DEFAULT true,
+ADD COLUMN IF NOT EXISTS views INTEGER DEFAULT 0;

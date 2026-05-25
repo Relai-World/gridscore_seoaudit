@@ -1,0 +1,26 @@
+10:58:08 AM [express] GET /api/admin/posts 500 in 446ms :: {"message":"Failed to fetch posts"}
+Error fetching admin posts: MongoServerError: Executor error during find command: Relai.blogposts :: caused by :: Sort exceeded memory limit of 33554432 bytes, but did not opt in to external sorting.
+    at Connection.sendCommand (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/cmap/connection.ts:559:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Connection.command (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/cmap/connection.ts:633:22)
+    at async Server.command (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/sdam/server.ts:342:21)
+    at async FindOperation.execute (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/operations/find.ts:130:12)
+    at async tryOperation (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/operations/execute_operation.ts:283:14)
+    at async executeOperation (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/operations/execute_operation.ts:115:12)
+    at async FindCursor._initialize (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/cursor/find_cursor.ts:92:22)
+    at async FindCursor.cursorInit (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/cursor/abstract_cursor.ts:944:21)
+    at async FindCursor.fetchBatch (/home/runner/workspace/node_modules/mongoose/node_modules/mongodb/src/cursor/abstract_cursor.ts:982:7) {
+  errorLabelSet: Set(0) {},
+  errorResponse: {
+    ok: 0,
+    errmsg: 'Executor error during find command: Relai.blogposts :: caused by :: Sort exceeded memory limit of 33554432 bytes, but did not opt in to external sorting.',
+    code: 292,
+    codeName: 'QueryExceededMemoryLimitNoDiskUseAllowed',
+    '$clusterTime': {
+      clusterTime: new Timestamp({ t: 1758711488, i: 7 }),
+      signature: [Object]
+    },
+    operationTime: new Timestamp({ t: 1758711488, i: 7 })
+  },
+  ok: 0,
+  code: 292,
