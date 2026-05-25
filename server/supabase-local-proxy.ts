@@ -75,7 +75,7 @@ export async function localPostgrestHandler(urlStr: string, init?: RequestInit):
   try {
     const parsedUrl = new URL(urlStr, 'http://localhost');
     const pathParts = parsedUrl.pathname.split('/').filter(Boolean);
-    const tableName = pathParts[pathParts.length - 1] || '';
+    const tableName = (pathParts[pathParts.length - 1] || '').toLowerCase();
 
     if (!tableName) {
       console.warn('⚠️ Supabase Proxy: No table name in URL:', urlStr);
