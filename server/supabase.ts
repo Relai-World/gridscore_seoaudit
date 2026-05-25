@@ -1,6 +1,6 @@
 import dns from 'dns';
-// Force IPv6 lookup first to resolve address resolution issue with db.ssjxbhukenmaujanimci.supabase.co
-dns.setDefaultResultOrder('ipv6first');
+// Force IPv4 lookup first for compatibility with Render environment (IPv6 not supported outbound)
+dns.setDefaultResultOrder('ipv4first');
 
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
