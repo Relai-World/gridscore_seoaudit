@@ -7,14 +7,7 @@ import path from "path";
 export default defineConfig({
   plugins: [
     react({
-      // Disable all React plugin transforms in deployment
-      fastRefresh: false,
-      babel: false,
-      jsxRuntime: 'classic',
-      jsxImportSource: undefined,
-      // Disable all plugin features to avoid preamble issues
-      include: [],
-      exclude: /./
+      jsxRuntime: 'automatic'
     }),
     themePlugin(),
   ],
@@ -29,6 +22,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve("dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name && assetInfo.name.endsWith('.woff2')) {
+            return 'assets/[name][extname]';
+          }
+          return 'assets/[name]-[hash][extname]';
+        }
+      }
+    }
   },
   server: {
     middlewareMode: true,
