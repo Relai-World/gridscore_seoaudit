@@ -130,12 +130,46 @@ export async function getLocationFromCoordinates(latitude: number, longitude: nu
     // Extract only area names from address components
     const areas: string[] = [];
     const allPotentialAreas: string[] = [];
-    // Placeholder for known area check and list
-    function isKnownArea(name: string): boolean {
-      // TODO: Replace with your actual known area logic
-      return false;
-    }
-    const MAJOR_AREAS: string[] = [];
+    // Known major areas in Hyderabad (used for area extraction)
+const MAJOR_AREAS: string[] = [
+  'Gachibowli',
+  'Financial District',
+  'Kokapet',
+  'Manikonda',
+  'Kondapur',
+  'Madhapur',
+  'Hitech City',
+  'Jubilee Hills',
+  'Banjara Hills',
+  'Nanakramguda',
+  'Tellapur',
+  'Nallagandla',
+  'Kukatpally',
+  'Miyapur',
+  'Bachupally',
+  'Kompally',
+  'Medchal',
+  'Alwal',
+  'Uppal',
+  'Nagole',
+  'LB Nagar',
+  'Kothapet',
+  'Dilsukhnagar',
+  'Shamshabad',
+  'Adibatla',
+  'Maheshwaram',
+  'Tukkuguda',
+  'Shadnagar',
+  'Rajendranagar',
+  'Gandipet',
+  'Kollur',
+  'Patancheru'
+];
+
+function isKnownArea(name: string): boolean {
+  // Return true if the provided name matches any known major area (case‑insensitive)
+  return MAJOR_AREAS.some(area => name.toLowerCase().includes(area.toLowerCase()));
+}
     // Step 1: Try to match with known major areas first
     for (const result of results) {
       for (const component of result.address_components) {

@@ -2,13 +2,6 @@
   {
     "access_token": "1000.871a34732549243dfca3c5e4f2389caf.1e3d47e40f3d1366ff901af9ab87d5fb",
     "refresh_token": "1000.e174113a40cec8601d4f9c2487c49c12.8b58c5359519534b868ce2a8c35c25b7",
-    "created_at": 1779699701816,
-    "expires_at": 1779703301816,
-    "label": "manual_2026-05-25T09:03:13.533Z"
-  },
-  {
-    "access_token": "1000.871a34732549243dfca3c5e4f2389caf.1e3d47e40f3d1366ff901af9ab87d5fb",
-    "refresh_token": "1000.e174113a40cec8601d4f9c2487c49c12.8b58c5359519534b868ce2a8c35c25b7",
     "created_at": 1779699793534,
     "expires_at": 1779703393534,
     "label": "manual_2026-05-25T09:31:09.115Z"
@@ -103,5 +96,12 @@
     "created_at": 1779780664079,
     "expires_at": 1779784264079,
     "label": "manual_2026-05-26T07:33:07.339Z"
+  },
+  {
+    "access_token": "1000.871a34732549243dfca3c5e4f2389caf.1e3d47e40f3d1366ff901af9ab87d5fb",
+    "refresh_token": "1000.e174113a40cec8601d4f9c2487c49c12.8b58c5359519534b868ce2a8c35c25b7",
+    "created_at": 1779780787340,
+    "expires_at": 1779784387340,
+    "label": "manual_2026-05-26T15:49:55.054Z"
   }
 ]

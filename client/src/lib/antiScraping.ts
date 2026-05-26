@@ -324,41 +324,17 @@ export const trackDataAccess = (endpoint: string, dataType: string = 'property')
   }
 };
 
-// Initialize comprehensive anti-scraping measures - DISABLED to prevent auto-refresh
+// Initialize comprehensive anti-scraping measures
 export const initAntiScraping = (): void => {
-  // All anti-scraping functionality disabled to prevent auto-refresh issues
-  console.log('Anti-scraping monitoring disabled to prevent auto-refresh');
-  return;
-  
-  // Rapid viewing monitoring disabled to prevent auto-refresh issues
-  // let rapidViewingDetected = false;
-  // const checkRapidViewing = setInterval(() => {
-  //   if (!rapidViewingDetected && detectRapidViewing()) {
-  //     rapidViewingDetected = true;
-  //     if (isBot) {
-  //       localStorage.setItem('access_restricted', 'true');
-  //     }
-  //     clearInterval(checkRapidViewing);
-  //   }
-  // }, 3000);
-  // 
-  // setTimeout(() => {
-  //   clearInterval(checkRapidViewing);
-  // }, 120000);
-  
-  // Console monitoring disabled to prevent auto-refresh issues
-  // let devtools = false;
-  // setInterval(() => {
-  //   if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
-  //     if (!devtools) {
-  //       devtools = true;
-  //       console.warn('Developer tools detected');
-  //       if (isBot) {
-  //         trackDataAccess('devtools', 'security');
-  //       }
-  //     }
-  //   } else {
-  //     devtools = false;
-  //   }
-  // }, 1000);
+  console.log('Initializing anti-scraping monitoring');
+  const intervalId = setInterval(() => {
+    if (typeof detectAdvancedAutomation === 'function' && detectAdvancedAutomation()) {
+      console.warn('Potential bot activity detected');
+    }
+    if (typeof clientRateLimit?.getRemainingRequests === 'function') {
+      const remaining = clientRateLimit.getRemainingRequests();
+      console.log(`Client rate limit remaining: ${remaining}`);
+    }
+  }, 5000);
+  window.addEventListener('beforeunload', () => clearInterval(intervalId));
 };

@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import App from "./App";
 import "./index.css";
+import { initAntiScraping } from "./lib/antiScraping";
 
 // Global fetch interceptor to prepend VITE_API_URL to relative requests when deployed
 const apiBaseUrl = (import.meta.env.VITE_API_URL as string) || "";
@@ -56,6 +57,7 @@ if (apiBaseUrl) {
     return originalFetch(input, init);
   };
 }
+initAntiScraping();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
