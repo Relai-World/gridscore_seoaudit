@@ -358,11 +358,12 @@ export class SupabaseUnifiedStorage {
 
     async getUnifiedPropertyById(id: string): Promise<IProperty | null> {
         try {
+            const numericId = /^\d+$/.test(id) ? parseInt(id, 10) : id;
             // First, fetch the specific property by ID
             const { data: propertyData, error: propertyError } = await supabase
                 .from('unified_data_DataType_Raghu')
                 .select('*')
-                .eq('id', id)
+                .eq('id', numericId)
                 .single();
 
             if (propertyError || !propertyData) {
@@ -370,11 +371,20 @@ export class SupabaseUnifiedStorage {
                 return null;
             }
 
+            const rawProp = Array.isArray(propertyData) ? propertyData[0] : propertyData;
+            if (!rawProp) {
+                console.error('Property data is empty after normalization');
+                return null;
+            }
+
+            console.log(`[getUnifiedPropertyById] Normalized property keys:`, Object.keys(rawProp));
+            console.log(`[getUnifiedPropertyById] projectname: "${rawProp.projectname}", ProjectName: "${rawProp.ProjectName}"`);
+
             // Now find all properties with the same project (same projectname + buildername + google_place_id)
             // This will include all configurations for this project
-            const projectName = propertyData.projectname;
-            const builderName = propertyData.buildername;
-            const placeId = propertyData.google_place_id;
+            const projectName = rawProp.projectname || rawProp.ProjectName;
+            const builderName = rawProp.buildername || rawProp.BuilderName;
+            const placeId = rawProp.google_place_id;
 
             // Build query to find all configurations of this project
             let allConfigsQuery = supabase
@@ -393,11 +403,11 @@ export class SupabaseUnifiedStorage {
             if (allConfigsError) {
                 console.error('Error fetching all configurations:', allConfigsError);
                 // If error fetching all configs, return just the single property
-                return this.mapUnifiedToProperty(propertyData);
+                return this.mapUnifiedToProperty(rawProp);
             }
 
             // Map all properties
-            const allProperties = allConfigsData ? allConfigsData.map(d => this.mapUnifiedToProperty(d)) : [this.mapUnifiedToProperty(propertyData)];
+            const allProperties = allConfigsData ? allConfigsData.map(d => this.mapUnifiedToProperty(d)) : [this.mapUnifiedToProperty(rawProp)];
 
             // Merge all configurations into the first property
             if (allProperties.length > 1) {
@@ -595,7 +605,45 @@ export class SupabaseUnifiedStorage {
             google_place_user_ratings_total: safeParseInt(u.google_place_user_ratings_total),
 
             // Custom Scores
-            GRID_Score: safeParseFloat(u.GRID_Score),
+            GRID_Score: safeParseFloat((u as any).grid_score ?? u.GRID_Score),
+            GRID_Score_Breakdown: (() => {
+                const breakdown = (u as any).grid_score_breakdown ?? (u as any).GRID_Score_Breakdown;
+                if (!breakdown) return null;
+                if (typeof breakdown === 'string') {
+                    try { return JSON.parse(breakdown); } catch { return null; }
+                }
+                return breakdown;
+            })(),
+            Gate1: (() => {
+                const breakdown = (u as any).grid_score_breakdown ?? (u as any).GRID_Score_Breakdown;
+                if (breakdown) {
+                    try {
+                        const parsed = typeof breakdown === 'string' ? JSON.parse(breakdown) : breakdown;
+                        return parsed.gates?.Gate1 ?? null;
+                    } catch { return null; }
+                }
+                return null;
+            })(),
+            Gate2: (() => {
+                const breakdown = (u as any).grid_score_breakdown ?? (u as any).GRID_Score_Breakdown;
+                if (breakdown) {
+                    try {
+                        const parsed = typeof breakdown === 'string' ? JSON.parse(breakdown) : breakdown;
+                        return parsed.gates?.Gate2 ?? null;
+                    } catch { return null; }
+                }
+                return null;
+            })(),
+            Gate3: (() => {
+                const breakdown = (u as any).grid_score_breakdown ?? (u as any).GRID_Score_Breakdown;
+                if (breakdown) {
+                    try {
+                        const parsed = typeof breakdown === 'string' ? JSON.parse(breakdown) : breakdown;
+                        return parsed.gates?.Gate3 ?? null;
+                    } catch { return null; }
+                }
+                return null;
+            })(),
             connectivity_score: safeParseFloat(u.connectivity_score),
             amenities_score: safeParseFloat(u.amenities_score),
 

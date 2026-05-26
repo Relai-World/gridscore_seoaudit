@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const router = express.Router();
+const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
 
 /**
  * Calculate GRID Score for a specific property
@@ -23,8 +24,8 @@ export const getPropertyGridScoreHandler = async (req: Request, res: Response) =
     }
 
     // Execute Python script to calculate GRID score using V2 SQL Engine
-    const serverDir = path.resolve(process.cwd(), 'server');
-    const pythonProcess = spawn('python3', ['-c', `
+    const serverDir = path.resolve(process.cwd(), 'server').replace(/\\/g, '/');
+    const pythonProcess = spawn(pythonCmd, ['-c', `
 import sys
 sys.path.append('${serverDir}')
 from grid_score_v2_sql_calculator import SupabaseGRIDScoreCalculatorV2
@@ -142,8 +143,8 @@ export const getBulkGridScoresHandler = async (req: Request, res: Response) => {
     const { limit = 10 } = req.query;
     
     // Execute Python script to calculate GRID scores for multiple properties using V2 SQL Engine
-    const serverDir = path.resolve(process.cwd(), 'server');
-    const pythonProcess = spawn('python3', ['-c', `
+    const serverDir = path.resolve(process.cwd(), 'server').replace(/\\/g, '/');
+    const pythonProcess = spawn(pythonCmd, ['-c', `
 import sys
 sys.path.append('${serverDir}')
 from grid_score_v2_sql_calculator import SupabaseGRIDScoreCalculatorV2
@@ -249,8 +250,8 @@ export const updateGridScoresInDbHandler = async (req: Request, res: Response) =
     const { limit = 50 } = req.body;
     
     // Execute Python script to update GRID scores in database using V2 SQL Engine
-    const serverDir = path.resolve(process.cwd(), 'server');
-    const pythonProcess = spawn('python3', ['-c', `
+    const serverDir = path.resolve(process.cwd(), 'server').replace(/\\/g, '/');
+    const pythonProcess = spawn(pythonCmd, ['-c', `
 import sys
 sys.path.append('${serverDir}')
 from grid_score_v2_sql_calculator import SupabaseGRIDScoreCalculatorV2

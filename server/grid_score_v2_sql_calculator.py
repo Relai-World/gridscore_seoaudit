@@ -879,20 +879,14 @@ class SupabaseGRIDScoreCalculatorV2:
                 cur.execute(
                     """
                     UPDATE unified_data_DataType_Raghu 
-                    SET "GRID_Score" = %s, 
-                        "GRID_Score_Breakdown" = %s, 
-                        "Gate1" = %s, 
-                        "Gate2" = %s, 
-                        "Gate3" = %s, 
+                    SET grid_score = %s, 
+                        grid_score_breakdown = %s, 
                         updatedat = %s 
                     WHERE rera_number = %s
                     """,
                     (
                         main_score,
                         Json(breakdown),
-                        Json(g1),
-                        Json(g2),
-                        Json(g3),
                         datetime.now().isoformat(),
                         rera_number
                     )

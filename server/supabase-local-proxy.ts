@@ -51,12 +51,21 @@ class LocalResponse {
  */
 export async function localPostgrestHandler(urlStr: string, init?: RequestInit): Promise<Response> {
   const method = init?.method?.toUpperCase() || 'GET';
-  const rawHeaders = (init?.headers as Record<string, string>) || {};
+  const rawHeaders = init?.headers;
   
   // Normalise headers key access
   const headers: Record<string, string> = {};
-  for (const k of Object.keys(rawHeaders)) {
-    headers[k.toLowerCase()] = rawHeaders[k];
+  if (rawHeaders) {
+    if (typeof (rawHeaders as any).forEach === 'function') {
+      (rawHeaders as any).forEach((value: string, key: string) => {
+        headers[key.toLowerCase()] = value;
+      });
+    } else {
+      const headersObj = rawHeaders as Record<string, string>;
+      for (const k of Object.keys(headersObj)) {
+        headers[k.toLowerCase()] = headersObj[k];
+      }
+    }
   }
 
   const acceptHeader = headers['accept'] || '';

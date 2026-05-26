@@ -12,7 +12,6 @@ import {
 import { Card } from '@/components/ui/card';
 import { formatProjectName, formatBuilderName } from '@/utils/nameFormatter';
 import PropertyImage from '@/components/property/PropertyImage';
-import { supabaseClient } from '@/lib/supabaseClient';
 import { getPropertyLinkUrl } from '@/utils/seoUtils';
 
 interface PropertyRecommendationsProps {
@@ -81,34 +80,25 @@ export default function PropertyRecommendations({ currentProperty }: PropertyRec
         currentProperty.City ||
         "Hyderabad"; // Default fallback to ensure we always show something
 
-    // Fetch similar properties directly from Supabase MV (no Express backend)
+    // Fetch similar properties from BFF
     const { data, isLoading, error } = useQuery({
-        queryKey: ['supabase-similar-properties', locationName],
+        queryKey: ['similar-properties', locationName],
         queryFn: async () => {
             // Try location-filtered query first for relevance
             if (locationName && locationName !== 'Hyderabad') {
-                const { data: locRows } = await supabaseClient
-                    .from('properties_hyderabad_projects_mvv')
-                    .select('*')
-                    .ilike('areaname', `%${locationName}%`)
-                    .limit(30);
-
-                if (locRows && locRows.length > 5) {
-                    return { properties: locRows };
+                const res = await fetch(`/api/simple-properties?pageSize=30&search=${encodeURIComponent(locationName)}`);
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.properties && json.properties.length > 5) {
+                        return json;
+                    }
                 }
             }
 
             // Fallback: fetch a broader set
-            const { data: rows, error: err } = await supabaseClient
-                .from('properties_hyderabad_projects_mvv')
-                .select('*')
-                .limit(50);
-
-            if (err) {
-                console.error('Failed to fetch similar properties:', err);
-                return { properties: [] };
-            }
-            return { properties: rows || [] };
+            const res = await fetch('/api/simple-properties?pageSize=50');
+            if (!res.ok) throw new Error('Failed to fetch similar properties');
+            return res.json();
         },
         enabled: !!locationName,
         staleTime: 10 * 60 * 1000,

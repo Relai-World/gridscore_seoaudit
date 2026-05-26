@@ -37,7 +37,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 import PropsochPropertyCard from '@/components/property/PropsochPropertyCard';
-import { supabaseClient } from '@/lib/supabaseClient';
+import { fetchPropertiesListFromSupabase } from '@/lib/supabasePropertiesList';
 import { motion } from 'framer-motion';
 import { getPropertyLinkUrl } from '@/utils/seoUtils';
 import { PropertyCardSkeleton } from '@/components/ui/brand-loader';
@@ -547,7 +547,7 @@ export default function AllPropertiesPage() {
     return () => clearTimeout(timerId);
   }, [searchTerm]);
 
-  // Fetch properties data from API with backend pagination (single page)
+  // Fetch properties data securely from API
   const {
     data,
     isLoading,
@@ -557,179 +557,8 @@ export default function AllPropertiesPage() {
       'properties-all',
     ],
     queryFn: async () => {
-      // Fetch ALL properties from the MV at once.
-      // Client-side filtering (location, budget, BHK, category chips, etc.) needs the full dataset.
-      // Pagination is handled client-side in the useMemo below.
-      const batchSize = 1000;
-      let allRows: any[] = [];
-      let offset = 0;
-      let hasMore = true;
-
-      while (hasMore) {
-        const { data: rows, error: supabaseError } = await supabaseClient
-          .from('properties_hyderabad_projects_mvv')
-          .select('*')
-          .range(offset, offset + batchSize - 1);
-
-        if (supabaseError) {
-          console.error('Error loading properties from Supabase MV:', supabaseError);
-          throw supabaseError;
-        }
-
-        if (!rows || rows.length === 0) {
-          hasMore = false;
-        } else {
-          allRows.push(...rows);
-          if (rows.length < batchSize) hasMore = false;
-          else offset += batchSize;
-        }
-
-        // Safety limit
-        if (offset >= 5000) {
-          console.warn('Safety limit: stopped at 5000 rows');
-          hasMore = false;
-        }
-      }
-
-      console.log(`📦 Fetched ${allRows.length} total properties from MV`);
-
-      // Secondary pass: for properties with no grid_score, fetch GRID_Score + GRID_Score_Breakdown
-      // from the base table and compute the score from the breakdown.
-      const missingReras = [...new Set(
-        allRows
-          .filter(r => r.grid_score == null && r.rera_number)
-          .map(r => r.rera_number as string)
-      )];
-
-      if (missingReras.length > 0) {
-        // Fetch in batches of 200 (in-clause limit safety)
-        const batchSize2 = 200;
-        const gridMap = new Map<string, number>();
-        for (let i = 0; i < missingReras.length; i += batchSize2) {
-          const batch = missingReras.slice(i, i + batchSize2);
-          const { data: gridRows } = await supabaseClient
-            .from('unified_data_DataType_Raghu')
-            .select('rera_number, GRID_Score, GRID_Score_Breakdown')
-            .in('rera_number', batch);
-          if (gridRows) {
-            for (const gr of gridRows) {
-              if (gridMap.has(gr.rera_number)) continue;
-              let score: number | null = gr.GRID_Score ?? null;
-              if (score == null && gr.GRID_Score_Breakdown) {
-                try {
-                  const bd = typeof gr.GRID_Score_Breakdown === 'string'
-                    ? JSON.parse(gr.GRID_Score_Breakdown)
-                    : gr.GRID_Score_Breakdown;
-                  const total = Object.values(bd as Record<string, number>).reduce(
-                    (s: number, v: unknown) => s + (typeof v === 'number' ? v : 0), 0
-                  );
-                  score = Math.round(total * 100) / 100;
-                } catch { /* skip */ }
-              }
-              if (score != null) gridMap.set(gr.rera_number, score);
-            }
-          }
-        }
-        // Merge computed scores back
-        allRows = allRows.map(r => {
-          if (r.grid_score != null || !r.rera_number) return r;
-          const computed = gridMap.get(r.rera_number);
-          return computed != null ? { ...r, grid_score: computed } : r;
-        });
-        console.log(`🔢 Resolved GRID scores for ${gridMap.size} previously-null projects`);
-      }
-
-      const rows = allRows;
-
-      // Map each MV row into the ApiProperty shape expected by the rest of the page
-      const properties: ApiProperty[] = (rows ?? []).map((row: any) => {
-        // The MV uses project_id as the representative id for each grouped project
-        const rawId = row.project_id ?? row.id;
-        const id = rawId?.toString?.() ?? String(rawId);
-
-        // Parse google_place_location if stored as a JSON string
-        let googlePlaceLocation: any = row.google_place_location ?? null;
-        if (typeof googlePlaceLocation === 'string') {
-          try { googlePlaceLocation = JSON.parse(googlePlaceLocation); } catch { googlePlaceLocation = null; }
-        }
-
-        // Extract lat/lng for map
-        let latitude: number | null = null;
-        let longitude: number | null = null;
-        if (googlePlaceLocation && typeof googlePlaceLocation === 'object') {
-          latitude = typeof googlePlaceLocation.lat === 'number' ? googlePlaceLocation.lat : parseFloat(googlePlaceLocation.lat);
-          longitude = typeof googlePlaceLocation.lng === 'number' ? googlePlaceLocation.lng : parseFloat(googlePlaceLocation.lng);
-        }
-        if (!latitude || !longitude || isNaN(latitude) || isNaN(longitude)) {
-          latitude = null;
-          longitude = null;
-        }
-
-        // Images: the MV stores them as text[] (Supabase Storage URLs)
-        const images = Array.isArray(row.images)
-          ? row.images.filter((u: any) => typeof u === 'string' && u.length > 0)
-          : [];
-
-        // configurations is a jsonb array from the MV
-        const configurations = Array.isArray(row.configurations) ? row.configurations : [];
-
-        // Calculate budget range from configurations
-        let minBudget = 0;
-        let maxBudget = 0;
-        const prices = configurations
-          .map((c: any) => {
-            const p = c.BaseProjectPrice ?? c.baseprojectprice;
-            return typeof p === 'number' ? p : typeof p === 'string' ? parseFloat(p.replace(/,/g, '')) : null;
-          })
-          .filter((v: any) => typeof v === 'number' && !isNaN(v) && v > 0);
-        if (prices.length > 0) {
-          minBudget = Math.min(...prices);
-          maxBudget = Math.max(...prices);
-        }
-
-        // Price per sqft from configurations or direct field
-        const sqftPrices = configurations
-          .map((c: any) => {
-            const p = c.PricePerSqft ?? c.pricePerSqft ?? c.price_per_sft;
-            return typeof p === 'number' ? p : typeof p === 'string' ? parseFloat(p.replace(/,/g, '')) : null;
-          })
-          .filter((v: any) => typeof v === 'number' && !isNaN(v) && v > 0);
-        const lowestPricePerSqft = sqftPrices.length > 0 ? Math.min(...sqftPrices) : (row.min_price_per_sft ?? row.price_per_sft ?? 0);
-
-        return {
-          ...row,
-          id,
-          _id: id,
-          ProjectName: row.projectname ?? 'Unknown Project',
-          BuilderName: row.buildername ?? 'Unknown Builder',
-          AreaName: row.areaname ?? row.projectlocation ?? row.google_place_address ?? 'Unknown Area',
-          Area: row.areaname ?? row.projectlocation ?? row.google_place_address ?? 'Unknown Area',
-          PriceSheet: lowestPricePerSqft,
-          Price_per_sft: lowestPricePerSqft,
-          pricePerSqft: lowestPricePerSqft,
-          Possession_Date: row.possession_date ?? '',
-          Possession_date: row.possession_date ?? '',
-          RERA_Number: row.rera_number ?? '',
-          GRID_Score: row.grid_score ?? null,
-          propertyType: row.project_type ?? '',
-          communityType: row.communitytype ?? row['Type of Community'] ?? '',
-          location: row.areaname ?? row.projectlocation ?? row.google_place_address ?? '',
-          minimumBudget: minBudget,
-          maximumBudget: maxBudget,
-          configurations,
-          images,
-          latitude,
-          longitude,
-          google_place_location: googlePlaceLocation,
-          google_place_name: row.google_place_name ?? '',
-          google_place_address: row.google_place_address ?? '',
-          google_place_rating: row.google_place_rating ?? 0,
-        };
-      });
-
-      return {
-        properties,
-      };
+      const res = await fetchPropertiesListFromSupabase();
+      return res;
     },
     staleTime: 10 * 60 * 1000, // Cache for 10 min since we fetch all at once
     refetchOnWindowFocus: false,

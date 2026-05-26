@@ -1,7 +1,7 @@
 /**
- * Direct Supabase chat queries — replaces Express /api/chat-conversations/* endpoints.
+ * Chat queries — Migrated to Backend-For-Frontend (BFF) pattern.
+ * Securely calls the internal Express API instead of exposing Supabase directly.
  */
-import { supabaseClient } from './supabaseClient';
 
 export interface ConversationSummary {
   _id: string;
@@ -23,45 +23,23 @@ export interface ChatMessageRow {
 export async function getConversations(userSessionId: string): Promise<{ conversations: ConversationSummary[] }> {
   if (!userSessionId) return { conversations: [] };
 
-  const { data: conversations, error } = await supabaseClient
-    .from('chat_conversations')
-    .select('*')
-    .eq('user_session_id', userSessionId)
-    .order('updated_at', { ascending: false })
-    .limit(50);
+  try {
+    const response = await fetch('/api/chat-conversations', {
+      headers: {
+        'x-user-session-id': userSessionId
+      }
+    });
 
-  if (error) {
-    console.error('[supabaseChat] Error fetching conversations:', error);
+    if (!response.ok) {
+      throw new Error(`API returned status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('[ChatFetch] Error fetching conversations:', error);
     return { conversations: [] };
   }
-
-  const formatted = await Promise.all(
-    (conversations || []).map(async (conv) => {
-      const { count } = await supabaseClient
-        .from('chat_messages')
-        .select('*', { count: 'exact', head: true })
-        .eq('conversation_id', conv.id);
-
-      const { data: lastMsg } = await supabaseClient
-        .from('chat_messages')
-        .select('content')
-        .eq('conversation_id', conv.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      return {
-        _id: conv.id,
-        id: conv.id,
-        title: conv.title || 'Untitled Conversation',
-        lastMessage: lastMsg?.content || 'No messages yet',
-        updatedAt: conv.updated_at,
-        messageCount: count || 0,
-      };
-    })
-  );
-
-  return { conversations: formatted };
 }
 
 /** Fetch a single conversation with messages. */
@@ -69,40 +47,26 @@ export async function getConversation(
   conversationId: string,
   userSessionId: string,
 ): Promise<{ conversation: any; messages: ChatMessageRow[] } | null> {
-  const { data: conversation, error: convError } = await supabaseClient
-    .from('chat_conversations')
-    .select('*')
-    .eq('id', conversationId)
-    .eq('user_session_id', userSessionId)
-    .single();
+  if (!conversationId || !userSessionId) return null;
 
-  if (convError || !conversation) return null;
+  try {
+    const response = await fetch(`/api/chat-conversations/${conversationId}`, {
+      headers: {
+        'x-user-session-id': userSessionId
+      }
+    });
 
-  const { data: messages, error: msgError } = await supabaseClient
-    .from('chat_messages')
-    .select('*')
-    .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true });
+    if (!response.ok) {
+      if (response.status === 404) return null;
+      throw new Error(`API returned status: ${response.status}`);
+    }
 
-  if (msgError) {
-    console.error('[supabaseChat] Error fetching messages:', msgError);
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('[ChatFetch] Error fetching conversation:', error);
     return null;
   }
-
-  return {
-    conversation: {
-      _id: conversation.id,
-      id: conversation.id,
-      title: conversation.title || 'Untitled Conversation',
-      updatedAt: conversation.updated_at,
-    },
-    messages: (messages || []).map((msg) => ({
-      id: msg.id,
-      text: msg.content,
-      sender: msg.role === 'assistant' ? 'bot' as const : 'user' as const,
-      timestamp: msg.created_at,
-    })),
-  };
 }
 
 /** Create or update a conversation and save messages. */
@@ -113,60 +77,33 @@ export async function saveConversation(params: {
   userSessionId: string;
 }): Promise<{ success: boolean; conversationId?: string }> {
   const { conversationId, title, messages, userSessionId } = params;
+  
+  if (!userSessionId) return { success: false };
 
-  let finalId: string;
+  try {
+    const response = await fetch('/api/chat-conversations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-session-id': userSessionId
+      },
+      body: JSON.stringify({
+        conversationId,
+        title,
+        messages
+      })
+    });
 
-  if (conversationId) {
-    // Update existing
-    const { error } = await supabaseClient
-      .from('chat_conversations')
-      .update({ title: title || 'Untitled Conversation', updated_at: new Date().toISOString() })
-      .eq('id', conversationId)
-      .eq('user_session_id', userSessionId);
-
-    if (error) {
-      console.error('[supabaseChat] Error updating conversation:', error);
-      return { success: false };
+    if (!response.ok) {
+      throw new Error(`API returned status: ${response.status}`);
     }
-    finalId = conversationId;
-  } else {
-    // Create new
-    const { data: newConv, error } = await supabaseClient
-      .from('chat_conversations')
-      .insert({ title: title || 'Untitled Conversation', user_session_id: userSessionId, user_id: null })
-      .select()
-      .single();
 
-    if (error || !newConv) {
-      console.error('[supabaseChat] Error creating conversation:', error);
-      return { success: false };
-    }
-    finalId = newConv.id;
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('[ChatFetch] Error saving conversation:', error);
+    return { success: false };
   }
-
-  // Save messages
-  if (messages && messages.length > 0) {
-    await supabaseClient.from('chat_messages').delete().eq('conversation_id', finalId);
-
-    const rows = messages
-      .filter((m) => m.text && m.text.trim().length > 0)
-      .map((m) => ({
-        conversation_id: finalId,
-        content: m.text.trim(),
-        role: m.sender === 'bot' ? 'assistant' : 'user',
-        created_at: m.timestamp ? new Date(m.timestamp as any).toISOString() : new Date().toISOString(),
-      }));
-
-    if (rows.length > 0) {
-      const { error: insertErr } = await supabaseClient.from('chat_messages').insert(rows);
-      if (insertErr) {
-        console.error('[supabaseChat] Error inserting messages:', insertErr);
-        return { success: false };
-      }
-    }
-  }
-
-  return { success: true, conversationId: finalId };
 }
 
 /** Delete a conversation and its messages. */
@@ -174,27 +111,24 @@ export async function deleteConversationById(
   conversationId: string,
   userSessionId: string,
 ): Promise<{ success: boolean }> {
-  // Verify ownership
-  const { data: conv } = await supabaseClient
-    .from('chat_conversations')
-    .select('id')
-    .eq('id', conversationId)
-    .eq('user_session_id', userSessionId)
-    .single();
+  if (!conversationId || !userSessionId) return { success: false };
 
-  if (!conv) return { success: false };
+  try {
+    const response = await fetch(`/api/chat-conversations/${conversationId}`, {
+      method: 'DELETE',
+      headers: {
+        'x-user-session-id': userSessionId
+      }
+    });
 
-  await supabaseClient.from('chat_messages').delete().eq('conversation_id', conversationId);
-  const { error } = await supabaseClient
-    .from('chat_conversations')
-    .delete()
-    .eq('id', conversationId)
-    .eq('user_session_id', userSessionId);
+    if (!response.ok) {
+      throw new Error(`API returned status: ${response.status}`);
+    }
 
-  if (error) {
-    console.error('[supabaseChat] Error deleting conversation:', error);
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('[ChatFetch] Error deleting conversation:', error);
     return { success: false };
   }
-
-  return { success: true };
 }

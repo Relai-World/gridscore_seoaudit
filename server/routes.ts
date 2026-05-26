@@ -101,10 +101,12 @@ import path from 'path';
 import { supabaseProxyHandler } from "./supabase-local-proxy";
 import { sql } from './db-sql';
 import { getPropertyStatsHandler } from "./api/property-stats";
+import { getPropertiesListBffHandler } from "./api/properties-list-bff";
 import { resolvePath } from './utils/path-utils';
 import { getEncryptedPropertiesHandler, decodePropertyDataHandler } from "./api/encrypted-properties";
 import { trackPageView, progressiveAccessControl, getSessionAnalytics } from "./api/progressive-access";
 import { verifyRecaptchaToken } from "./utils/recaptcha";
+import { supabase } from "./supabase";
 
 /**
  * Preload all unique locations from the database to minimize API calls 
@@ -165,16 +167,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const propertyDataProtection = protectPropertyData;
   const userAgentValidation = validateUserAgent;
 
-  // Temporarily disable anti-scraping to fix property viewing
-  // TODO: Re-enable with better configuration after fixing user access
-  // app.use('/api/all-properties*', propertyRateLimit);
-  // app.use('/api/properties*', propertyRateLimit);
-  // app.use('/api/property*', propertyRateLimit);
-  // app.use('/api/simple-properties*', propertyRateLimit);
-  // app.use('/api/residential-properties*', propertyRateLimit);
-  // app.use('/api/plots-properties*', propertyRateLimit);
-  // app.use('/api/filter-options*', propertyRateLimit);
-  // app.use('/api/radius-search*', propertyRateLimit);
+  // Re-enabled anti-scraping with full configuration (User-Agent checks, Rate Limits, and Obfuscation)
+  app.use('/api/all-properties*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/properties*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/property*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/simple-properties*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/residential-properties*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/plots-properties*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/filter-options*', userAgentValidation, propertyRateLimit, propertyDataProtection);
+  app.use('/api/radius-search*', userAgentValidation, propertyRateLimit, propertyDataProtection);
 
   // Remove homepage protection to allow legitimate website access
   // Only protect API endpoints, not the actual website pages
@@ -183,6 +184,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.all('/api/supabase-proxy/rest/v1/:tableName', supabaseProxyHandler);
   app.post('/api/property-chatbot', propertyChatbotHandler);
   app.get('/api/property-stats', getPropertyStatsHandler);
+  app.get('/api/properties/list/full', getPropertiesListBffHandler); // Must be before /properties/:id
+  
+  // SEO Pages Endpoint
+  app.get('/api/seo-pages/:slug', async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const { data, error } = await supabase
+        .from('seo_landing_pages')
+        .select('*')
+        .eq('slug', slug)
+        .eq('is_active', true)
+        .single();
+
+      if (error || !data) {
+        return res.status(404).json({ error: 'SEO landing page not found' });
+      }
+
+      res.json(data);
+    } catch (err) {
+      console.error('Error fetching SEO landing page:', err);
+      res.status(500).json({ error: 'Failed to fetch SEO landing page' });
+    }
+  });
 
   // Properties API - Google Sheets version
   app.get('/api/all-properties-sheets', getAllPropertiesHandler);

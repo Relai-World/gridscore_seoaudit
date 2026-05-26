@@ -3,7 +3,6 @@ import { motion, useInView } from 'framer-motion';
 import { Building2, CheckCircle2, Sparkles, Loader2 } from 'lucide-react';
 import Container from '@/components/ui/container';
 import { useQuery } from '@tanstack/react-query';
-import { supabaseClient } from '@/lib/supabaseClient';
 
 interface StatItem {
   icon: React.ReactNode;
@@ -54,37 +53,18 @@ function AnimatedCounter({ value, duration = 2000 }: { value: number; duration?:
 }
 
 export default function PropertyStatistics() {
-  const { data: verifiedCount, isLoading: isLoadingVerified } = useQuery({
-    queryKey: ['verified-properties-hyderabad'],
+  const { data: statsData, isLoading } = useQuery({
+    queryKey: ['property-stats'],
     queryFn: async () => {
-      const batchSize = 1000;
-      let offset = 0;
-      const allReraNumbers = new Set<string>();
-
-      while (true) {
-        const { data, error } = await supabaseClient
-          .from('unified_data_DataType_Raghu')
-          .select('rera_number')
-          .eq('city', 'Hyderabad')
-          .range(offset, offset + batchSize - 1);
-
-        if (error) throw error;
-        if (!data?.length) break;
-
-        data.forEach((r: any) => { if (r.rera_number) allReraNumbers.add(r.rera_number); });
-
-        if (data.length < batchSize) break;
-        offset += batchSize;
-      }
-
-      return allReraNumbers.size;
+      const res = await fetch('/api/property-stats');
+      if (!res.ok) throw new Error('Failed to fetch property statistics');
+      return res.json();
     },
     staleTime: 10 * 60 * 1000,
   });
 
-  const isLoading = isLoadingVerified;
-  const totalCount = 4878;
-  const verifiedTotal = verifiedCount ?? 0;
+  const totalCount = statsData?.scannedProperties ?? 4878;
+  const verifiedTotal = statsData?.verifiedProperties ?? 0;
 
   const stats: StatItem[] = [
     {

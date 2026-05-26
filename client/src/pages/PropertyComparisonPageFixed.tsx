@@ -25,16 +25,13 @@ export default function PropertyComparisonPage() {
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const initialPropertyId = urlParams.get('property');
 
-  // Fetch all available properties for comparison (direct Supabase)
+  // Fetch all available properties for comparison from secure backend API
   const { data: allPropertiesData, isLoading } = useQuery({
-    queryKey: ['supabase-all-properties-comparison'],
+    queryKey: ['all-properties-comparison'],
     queryFn: async () => {
-      const { supabaseClient } = await import('@/lib/supabaseClient');
-      const { data } = await supabaseClient
-        .from('property_master_view')
-        .select('*')
-        .limit(200);
-      return { properties: data || [] };
+      const res = await fetch('/api/simple-properties?pageSize=200');
+      if (!res.ok) throw new Error('Failed to fetch comparison properties');
+      return res.json();
     },
   });
 

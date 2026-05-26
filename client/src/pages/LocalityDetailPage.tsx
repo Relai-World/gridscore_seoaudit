@@ -14,8 +14,7 @@ import {
   BookOpen,
   Briefcase
 } from "lucide-react";
-import { supabaseClient } from "@/lib/supabaseClient";
-import { mapMvRowToProperty } from "@/lib/supabasePropertiesList";
+import { fetchPropertiesListFromSupabase } from "@/lib/supabasePropertiesList";
 import PropsochPropertyCard from "@/components/property/PropsochPropertyCard";
 import { getPropertyLinkUrl } from "@/utils/seoUtils";
 import Container from "@/components/ui/container";
@@ -190,17 +189,48 @@ export default function LocalityDetailPage() {
     async function fetchLocalityProperties() {
       setLoading(true);
       try {
-        const { data: rows, error } = await supabaseClient
-          .from("properties_hyderabad_projects_mvv")
-          .select("*")
-          .ilike("areaname", `%${localityKey}%`);
+        const res = await fetchPropertiesListFromSupabase();
+        const allProperties = res.properties || [];
+        
+        // Filter by localityKey
+        const filtered = allProperties.filter((p: any) => {
+          const areaName = (p.AreaName || p.location || p.Area || '').toLowerCase();
+          const targetLocality = localityKey.toLowerCase();
+          return areaName.includes(targetLocality) || targetLocality.includes(areaName);
+        });
 
-        if (!error && rows) {
-          const mapped = rows.map(mapMvRowToProperty);
-          setProperties(mapped);
-        } else if (error) {
-          console.error("Database query error:", error.message);
-        }
+        // Map to expected PropsochPropertyCard shape
+        const mapped = filtered.map((row: any) => {
+          return {
+            id: row.id || row._id,
+            project_id: row.id || row._id,
+            ProjectName: row.ProjectName || 'Unknown Project',
+            projectName: row.ProjectName || 'Unknown Project',
+            BuilderName: row.BuilderName || '',
+            builderName: row.BuilderName || '',
+            AreaName: row.AreaName || '',
+            Area: row.AreaName || '',
+            location: row.AreaName || '',
+            images: row.images || [],
+            configurations: row.configurations || [],
+            minimumBudget: row.minimumBudget || 0,
+            maximumBudget: row.maximumBudget || 0,
+            price: row.minimumBudget || 0,
+            RERA_Number: row.RERA_Number || '',
+            reraNumber: row.RERA_Number || '',
+            constructionStatus: row.constructionStatus || '',
+            possession_date: row.Possession_Date || '',
+            Possession_Date: row.Possession_Date || '',
+            grid_score: row.GRID_Score || null,
+            propertyType: row.propertyType || '',
+            communityType: row.communityType || '',
+            google_place_location: row.google_place_location || null,
+            google_place_rating: row.rating || null,
+            google_place_user_ratings_total: row.google_place_user_ratings_total || null,
+          };
+        });
+
+        setProperties(mapped);
       } catch (err) {
         console.error("Error fetching properties for locality:", err);
       } finally {

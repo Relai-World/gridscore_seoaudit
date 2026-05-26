@@ -113,34 +113,27 @@ export default function PropertyComparisonPage() {
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const initialPropertyId = urlParams.get('property');
 
-  // Fetch the initial property (direct Supabase)
+  // Fetch the initial property from secure backend API
   const { data: initialPropertyData } = useQuery({
-    queryKey: ['supabase-property-by-id', initialPropertyId],
+    queryKey: ['property-by-id', initialPropertyId],
     queryFn: async () => {
       if (!initialPropertyId) return null;
-      const { supabaseClient } = await import('@/lib/supabaseClient');
-      const { data } = await supabaseClient
-        .from('property_master_view')
-        .select('*')
-        .eq('id', initialPropertyId)
-        .single();
-      return data;
+      const res = await fetch(`/api/properties/${initialPropertyId}`);
+      if (!res.ok) throw new Error('Failed to fetch property details');
+      return res.json();
     },
     enabled: !!initialPropertyId,
   });
 
   const initialProperty = initialPropertyData?.property ? extractPropertyData(initialPropertyData.property) : (initialPropertyData ? extractPropertyData(initialPropertyData) : null);
 
-  // Fetch all available properties for comparison (direct Supabase)
+  // Fetch all available properties for comparison from secure backend API
   const { data: allPropertiesData, isLoading: isLoadingProperties } = useQuery({
-    queryKey: ['supabase-all-properties-comparison'],
+    queryKey: ['all-properties-comparison'],
     queryFn: async () => {
-      const { supabaseClient } = await import('@/lib/supabaseClient');
-      const { data } = await supabaseClient
-        .from('property_master_view')
-        .select('*')
-        .limit(200);
-      return { properties: data || [] };
+      const res = await fetch('/api/simple-properties?pageSize=200');
+      if (!res.ok) throw new Error('Failed to fetch comparison properties');
+      return res.json();
     },
   });
 

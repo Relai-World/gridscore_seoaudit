@@ -30,7 +30,7 @@ import {
 import { Link, useLocation } from 'wouter';
 import { BrandLoader, PropertyCardSkeleton } from '@/components/ui/brand-loader';
 import { getPropertyLinkUrl } from '@/utils/seoUtils';
-import { supabaseClient } from '@/lib/supabaseClient';
+import { fetchPropertiesListFromSupabase } from '@/lib/supabasePropertiesList';
 
 // Format price helper function
 const formatPriceRange = (min: number, max: number) => {
@@ -123,62 +123,12 @@ export default function PropertyComparisonTable() {
   // Display limit: 6 when no search, up to 50 when searching
   const displayLimit = searchTerm.trim() ? 50 : 6;
 
-  // Fetch properties from Supabase MV (no Express). Same source as /properties-hyderabad.
+  // Fetch properties securely from BFF
   const { data: propertiesData, isLoading } = useQuery({
     queryKey: ['compare-properties-mv'],
     queryFn: async () => {
-      const batchSize = 500;
-      let allRows: any[] = [];
-      let offset = 0;
-      let hasMore = true;
-      while (hasMore) {
-        const { data: rows, error } = await supabaseClient
-          .from('properties_hyderabad_projects_mvv')
-          .select('*')
-          .range(offset, offset + batchSize - 1);
-        if (error) throw error;
-        if (!rows?.length) break;
-        allRows.push(...rows);
-        if (rows.length < batchSize) break;
-        offset += batchSize;
-        if (offset >= 2000) break;
-      }
-      // Map MV rows to shape expected by comparison context and getPropertyLinkUrl
-      return allRows.map((row: any) => {
-        const id = String(row.project_id ?? row.id ?? '');
-        const configurations = Array.isArray(row.configurations) ? row.configurations : [];
-        const images = Array.isArray(row.images) ? row.images.filter((u: any) => typeof u === 'string' && u.length > 0) : [];
-        let minBudget = 0, maxBudget = 0;
-        const prices = configurations.map((c: any) => c.BaseProjectPrice ?? c.baseprojectprice).filter((v: any) => typeof v === 'number' && v > 0);
-        if (prices.length) { minBudget = Math.min(...prices); maxBudget = Math.max(...prices); }
-        const sqftPrices = configurations.map((c: any) => c.PricePerSqft ?? c.price_per_sft).filter((v: any) => typeof v === 'number' && v > 0);
-        const lowestPricePerSqft = sqftPrices.length ? Math.min(...sqftPrices) : (row.min_price_per_sft ?? 0);
-        return {
-          ...row,
-          id,
-          _id: id,
-          ProjectName: row.projectname ?? 'Unknown Project',
-          projectName: row.projectname,
-          BuilderName: row.buildername ?? 'Unknown Builder',
-          builderName: row.buildername,
-          AreaName: row.areaname ?? row.projectlocation ?? 'Unknown Area',
-          Area: row.areaname ?? row.projectlocation ?? '',
-          Location: row.areaname ?? row.projectlocation ?? '',
-          location: row.areaname ?? row.projectlocation ?? '',
-          PriceSheet: lowestPricePerSqft,
-          Price_per_sft: lowestPricePerSqft,
-          pricePerSqft: lowestPricePerSqft,
-          Possession_Date: row.possession_date ?? '',
-          Possession_date: row.possession_date ?? '',
-          RERA_Number: row.rera_number ?? '',
-          GRID_Score: row.grid_score ?? null,
-          propertyType: row.project_type ?? '',
-          configurations,
-          images,
-          minimumBudget: minBudget,
-          maximumBudget: maxBudget,
-        };
-      });
+      const res = await fetchPropertiesListFromSupabase();
+      return res.properties;
     },
     staleTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,

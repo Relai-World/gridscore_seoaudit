@@ -136,21 +136,24 @@ export default function PropertyExpertContact({ property }: PropertyExpertContac
         phone,
         email,
         meetingTime: meetingTime.toISOString(),
-        propertyId: property.property_id || String(property.id),
-        propertyName: property.projectName || property.name
+        propertyName: property.projectName || property.name,
+        recaptchaToken: recaptchaToken
       };
       
-      const { supabaseClient } = await import('@/lib/supabaseClient');
-      const { error } = await supabaseClient.from('contact_inquiries').insert({
-        name: formData.name,
-        phone: formData.phone,
-        email: formData.email,
-        meeting_time: formData.meetingTime,
-        property_name: formData.propertyName || '',
+      const apiResponse = await fetch('/api/contact-property-expert', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
       });
-      if (error) throw error;
-      console.log('Property expert contact form submitted to Supabase');
+
+      if (!apiResponse.ok) {
+        const errorData = await apiResponse.json();
+        throw new Error(errorData.message || errorData.error || 'Failed to submit to backend API');
+      }
       
+      console.log('Property expert contact form submitted to backend API successfully');
     } catch (error) {
       console.error('Error submitting contact request:', error);
       toast({

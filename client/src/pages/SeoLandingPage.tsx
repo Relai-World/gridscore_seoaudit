@@ -16,7 +16,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { Helmet } from 'react-helmet';
-import { supabaseClient } from '@/lib/supabaseClient';
+import { fetchPropertiesListFromSupabase } from '@/lib/supabasePropertiesList';
 import PropsochPropertyCard from '@/components/property/PropsochPropertyCard';
 import { getPropertyLinkUrl } from '@/utils/seoUtils';
 import { PropertyCardSkeleton } from '@/components/ui/brand-loader';
@@ -60,7 +60,7 @@ export default function SeoLandingPage() {
   const [notFound, setNotFound] = useState(false);
   const [page, setPage] = useState(1);
 
-  // ── Step 1: Fetch SEO page metadata ────────────────────────────────────────
+  // ── Step 1: Fetch SEO page metadata from backend ───────────────────────────
   useEffect(() => {
     if (!slug) return;
 
@@ -68,20 +68,19 @@ export default function SeoLandingPage() {
       setIsLoading(true);
       setNotFound(false);
 
-      const { data, error } = await supabaseClient
-        .from('seo_landing_pages')
-        .select('*')
-        .eq('slug', slug)
-        .eq('is_active', true)
-        .single();
-
-      if (error || !data) {
+      try {
+        const res = await fetch(`/api/seo-pages/${slug}`);
+        if (!res.ok) {
+          setNotFound(true);
+          setIsLoading(false);
+          return;
+        }
+        const data = await res.json();
+        setSeoPage(data as SeoPage);
+      } catch (err) {
         setNotFound(true);
         setIsLoading(false);
-        return;
       }
-
-      setSeoPage(data as SeoPage);
     }
 
     fetchSeoPage();
@@ -94,32 +93,18 @@ export default function SeoLandingPage() {
     async function fetchProperties() {
       if (!seoPage) return;
 
-      // Fetch all properties for the area in batches
-      const BATCH = 1000;
-      let offset = 0;
-      let allRows: any[] = [];
-      let hasMore = true;
+      const res = await fetchPropertiesListFromSupabase();
+      const allRows = res.properties || [];
 
-      while (hasMore) {
-        const { data: rows, error } = await supabaseClient
-          .from('properties_hyderabad_projects_mvv')
-          .select('*')
-          .ilike('areaname', `%${seoPage.area_display}%`)
-          .range(offset, offset + BATCH - 1);
-
-        if (error || !rows || rows.length === 0) {
-          hasMore = false;
-        } else {
-          allRows.push(...rows);
-          if (rows.length < BATCH) hasMore = false;
-          else offset += BATCH;
-        }
-
-        if (offset >= 5000) break; // safety cap
-      }
+      // Filter by area display first
+      const areaFiltered = allRows.filter((row: any) => {
+        const areaName = (row.AreaName || row.location || row.Area || '').toLowerCase();
+        const searchArea = seoPage.area_display.toLowerCase();
+        return areaName.includes(searchArea) || searchArea.includes(areaName);
+      });
 
       // Client-side filtering: config + budget
-      const filtered = allRows.filter((row) => {
+      const filtered = areaFiltered.filter((row: any) => {
         // ── Config filter ────────────────────────────────────────────────
         if (!Array.isArray(row.configurations)) return false;
         const hasConfig = row.configurations.some((c: any) => {
@@ -129,53 +114,41 @@ export default function SeoLandingPage() {
         if (!hasConfig) return false;
 
         // ── Budget filter ────────────────────────────────────────────────
-        const rowMin: number = typeof row.min_budget === 'number' ? row.min_budget : 0;
-        const rowMax: number = typeof row.max_budget === 'number' ? row.max_budget : 0;
+        const rowMin: number = typeof row.minimumBudget === 'number' ? row.minimumBudget : 0;
+        const rowMax: number = typeof row.maximumBudget === 'number' ? row.maximumBudget : 0;
 
         const aboveMin = seoPage.min_budget === null || rowMax >= seoPage.min_budget;
         const belowMax = seoPage.max_budget === null || rowMin <= seoPage.max_budget;
         return aboveMin && belowMax;
       });
 
-      // Map MV rows to the shape expected by PropsochPropertyCard
+      // Map rows to the shape expected by PropsochPropertyCard
       const mapped = filtered.map((row: any) => {
-        const rawId = row.project_id ?? row.id;
-        const id = rawId?.toString?.() ?? String(rawId);
-
-        const images = Array.isArray(row.images)
-          ? row.images.filter((u: any) => typeof u === 'string' && u.length > 0)
-          : [];
-
-        const configs = Array.isArray(row.configurations) ? row.configurations : [];
-        const prices = configs.map((c: any) => parseFloat(c?.BaseProjectPrice || '0')).filter(Boolean);
-        const minBudget = prices.length ? Math.min(...prices) : 0;
-        const maxBudget = prices.length ? Math.max(...prices) : 0;
-
         return {
-          id,
-          project_id: id,
-          ProjectName: row.projectname || 'Unknown Project',
-          projectName: row.projectname || 'Unknown Project',
-          BuilderName: row.buildername || '',
-          builderName: row.buildername || '',
-          AreaName: row.areaname || row.projectlocation || '',
-          Area: row.areaname || row.projectlocation || '',
-          location: row.areaname || row.projectlocation || '',
-          images,
-          configurations: configs,
-          minimumBudget: minBudget,
-          maximumBudget: maxBudget,
-          price: minBudget,
-          RERA_Number: row.rera_number || '',
-          reraNumber: row.rera_number || '',
-          constructionStatus: row.construction_status || '',
-          possession_date: row.possession_date || '',
-          Possession_Date: row.possession_date || '',
-          grid_score: row.grid_score || null,
-          propertyType: row.project_type || '',
-          communityType: row.communitytype || '',
+          id: row.id || row._id,
+          project_id: row.id || row._id,
+          ProjectName: row.ProjectName || 'Unknown Project',
+          projectName: row.ProjectName || 'Unknown Project',
+          BuilderName: row.BuilderName || '',
+          builderName: row.BuilderName || '',
+          AreaName: row.AreaName || '',
+          Area: row.AreaName || '',
+          location: row.AreaName || '',
+          images: row.images || [],
+          configurations: row.configurations || [],
+          minimumBudget: row.minimumBudget || 0,
+          maximumBudget: row.maximumBudget || 0,
+          price: row.minimumBudget || 0,
+          RERA_Number: row.RERA_Number || '',
+          reraNumber: row.RERA_Number || '',
+          constructionStatus: row.constructionStatus || '',
+          possession_date: row.Possession_Date || '',
+          Possession_Date: row.Possession_Date || '',
+          grid_score: row.GRID_Score || null,
+          propertyType: row.propertyType || '',
+          communityType: row.communityType || '',
           google_place_location: row.google_place_location || null,
-          google_place_rating: row.google_place_rating || null,
+          google_place_rating: row.rating || null,
           google_place_user_ratings_total: row.google_place_user_ratings_total || null,
         };
       });

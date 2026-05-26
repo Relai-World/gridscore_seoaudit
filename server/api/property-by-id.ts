@@ -237,6 +237,10 @@ export async function getPropertyById(req: Request, res: Response) {
 
       // --- GRID Score ---
       GRID_Score: (property as any).GRID_Score ?? null,
+      GRID_Score_Breakdown: (property as any).GRID_Score_Breakdown ?? null,
+      Gate1: (property as any).Gate1 ?? null,
+      Gate2: (property as any).Gate2 ?? null,
+      Gate3: (property as any).Gate3 ?? null,
 
       // --- Google Places data ---
       google_place_id: (property as any).google_place_id ?? null,
