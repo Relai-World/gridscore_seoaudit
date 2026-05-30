@@ -2,10 +2,8 @@ import { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import csv from 'csv-parser';
-import { db } from '../db';
-import { properties } from '@shared/schema';
+import { Property } from '../db';
 import { v4 as uuidv4 } from 'uuid';
-import { eq, sql } from 'drizzle-orm';
 
 interface CSVProperty {
   DeveloperName: string;
@@ -147,7 +145,7 @@ export async function importCsvToDbHandler(req: Request, res: Response) {
     
     // Clear existing properties
     try {
-      await db.delete(properties);
+      await Property.deleteMany({});
       console.log('Deleted existing properties');
     } catch (error) {
       console.error('Error deleting existing properties:', error);
@@ -224,7 +222,8 @@ export async function importCsvToDbHandler(req: Request, res: Response) {
           };
           
           // Insert property into database
-          const result = await db.insert(properties).values(propertyData);
+          const newProperty = new Property(propertyData);
+          const result = await newProperty.save();
           results.push(result);
           
           // Update counter
@@ -272,10 +271,7 @@ export async function getCsvImportStatusHandler(req: Request, res: Response) {
   
   try {
     // Count total properties
-    const result = await db.select({ count: sql`COUNT(*)` }).from(properties);
-    if (result && result.length > 0) {
-      totalProperties = Number(result[0].count);
-    }
+    totalProperties = await Property.countDocuments();
   } catch (error) {
     console.error('Error counting properties:', error);
   }

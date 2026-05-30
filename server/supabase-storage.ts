@@ -150,9 +150,9 @@ export class SupabaseStorage implements IStorage {
     possessionTimeline?: string;
   }, listView?: boolean): Promise<IProperty[]> {
     try {
-      let query = supabase.from('unified_data_DataType_Raghu').select('*');
+      let query = supabase.from('unified_data_datatype_raghu').select('*');
 
-      // Apply filters (using unified_data_DataType_Raghu column names)
+      // Apply filters (using unified_data_datatype_raghu column names)
       if (filters?.search) {
         const searchTerm = filters.search.toLowerCase();
         query = query.or(`projectname.ilike.%${searchTerm}%,buildername.ilike.%${searchTerm}%,projectlocation.ilike.%${searchTerm}%,areaname.ilike.%${searchTerm}%`);
@@ -232,7 +232,7 @@ export class SupabaseStorage implements IStorage {
       const numericId = parseInt(id, 10);
       
       let { data, error } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .select('*')
         .eq('id', isNaN(numericId) ? id : numericId)
         .single();
@@ -251,7 +251,7 @@ export class SupabaseStorage implements IStorage {
       const propertyData = this.transformPropertyToUnifiedData(property);
 
       const { data, error } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .insert(propertyData)
         .select()
         .single();
@@ -313,7 +313,7 @@ export class SupabaseStorage implements IStorage {
         }));
 
         const { data, error } = await supabase
-          .from('unified_data_DataType_Raghu')
+          .from('"unified_data_DataType_Raghu"')
           .insert(transformedBatch)
           .select();
 
@@ -339,7 +339,7 @@ export class SupabaseStorage implements IStorage {
       // Store images in amenities_raw_data as JSON
       const numericId = parseInt(id, 10);
       const { data: existing } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .select('amenities_raw_data')
         .eq('id', isNaN(numericId) ? id : numericId)
         .single();
@@ -356,7 +356,7 @@ export class SupabaseStorage implements IStorage {
       rawData.images = images;
 
       const { error } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .update({ 
           amenities_raw_data: JSON.stringify(rawData),
           amenities_updated_at: new Date().toISOString()
@@ -374,7 +374,7 @@ export class SupabaseStorage implements IStorage {
     try {
       const numericId = parseInt(id, 10);
       const { error } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .update({ 
           google_place_location: `${latitude},${longitude}`,
           google_maps_location: `${latitude},${longitude}`
@@ -391,7 +391,7 @@ export class SupabaseStorage implements IStorage {
   async getUniquePropertyTypes(): Promise<{ propertyType: string }[]> {
     try {
       const { data, error } = await supabase
-        .from('unified_data_DataType_Raghu')
+        .from('"unified_data_DataType_Raghu"')
         .select('project_type')
         .not('project_type', 'is', null);
 

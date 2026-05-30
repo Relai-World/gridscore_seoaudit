@@ -43,9 +43,8 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
     persistSession: false
   },
-  global: {
-    fetch: localPostgrestHandler as any
-  }
+  // global: { fetch: localPostgrestHandler as any } // Disabled to use direct Supabase API
+
 });
 
 // Test connection function

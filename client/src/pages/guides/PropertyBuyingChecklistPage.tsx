@@ -285,9 +285,9 @@ export default function PropertyBuyingChecklistPage() {
                   Get expert legal verification and documentation support for your property purchase
                 </p>
                 <Link href="/guides/legal-documentation-guide">
-                  {/* <Button variant="secondary" size="sm" className="bg-white text-[#3350a3] hover:bg-gray-100">
-                  Legal Documentation Guide →
-                </Button> */}
+                  <Button variant="secondary" size="sm" className="bg-white text-[#3350a3] hover:bg-gray-100">
+                    Legal Documentation Guide →
+                  </Button>
                 </Link>
               </CardContent>
             </Card>

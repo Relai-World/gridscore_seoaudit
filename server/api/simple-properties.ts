@@ -250,8 +250,8 @@ export async function getSimplePropertiesHandler(req: Request, res: Response) {
     const pageParam = typeof req.query.page === 'string' ? req.query.page : Array.isArray(req.query.page) ? req.query.page[0] : undefined;
     const pageSizeParam = typeof req.query.pageSize === 'string' ? req.query.pageSize : Array.isArray(req.query.pageSize) ? req.query.pageSize[0] : undefined;
 
-    const page = Math.max(1, parseInt(pageParam || '1', 10) || 1);
-    const pageSize = Math.max(1, Math.min(50, parseInt(pageSizeParam || '6', 10) || 6)); // cap pageSize to avoid very large pages
+    const page = Math.max(1, parseInt(String(pageParam || '1'), 10) || 1);
+    const pageSize = Math.max(1, Math.min(50, parseInt(String(pageSizeParam || '6'), 10) || 6)); // cap pageSize to avoid very large pages
 
     const total = uniqueProperties.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));

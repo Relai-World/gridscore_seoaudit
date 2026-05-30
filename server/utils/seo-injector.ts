@@ -61,6 +61,14 @@ export async function injectMetaTags(html: string, urlPath: string): Promise<{ h
   };
 }
 
+const fetchWithTimeout = async <T>(promise: Promise<T>, ms = 2000): Promise<T> => {
+  let timeoutId: NodeJS.Timeout;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error('Supabase request timeout')), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timeoutId));
+};
+
 async function getMetadataForPath(path: string): Promise<SeoMetadata> {
   const baseUrl = 'https://relai.world';
   
@@ -76,11 +84,11 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
     const propertyMatch = path.match(/\/properties\/hyderabad\/[^\/]+\/([^\/]+)/) || path.match(/\/property\/([^\/]+)/);
     if (propertyMatch) {
       const propertyId = propertyMatch[1];
-      const { data: property, error } = await supabase
-        .from('unified_data_DataType_Raghu')
+      const { data: property, error } = await fetchWithTimeout(supabase
+        .from('unified_data_datatype_raghu')
         .select('*')
         .eq('id', propertyId)
-        .single();
+        .single());
 
       if (property && !error) {
         const name = property.projectname || 'Property';
@@ -92,7 +100,7 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
         let relatedLinks: { text: string; url: string }[] = [];
         try {
           const { data: related } = await supabase
-            .from('unified_data_DataType_Raghu')
+            .from('unified_data_datatype_raghu')
             .select('id, projectname, AreaName, Area, location')
             .eq('AreaName', area)
             .neq('id', propertyId)
@@ -168,12 +176,12 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
     const blogMatch = path.match(/\/blog\/([^\/]+)/);
     if (blogMatch && blogMatch[1] !== 'blog') {
       const slug = blogMatch[1];
-      const { data: post, error } = await supabase
+      const { data: post, error } = await fetchWithTimeout(supabase
         .from('blogposts')
         .select('*')
         .eq('slug', slug)
         .eq('status', 'published')
-        .single();
+        .single());
 
       if (post && !error) {
         // Fetch related posts for internal linking
@@ -349,12 +357,12 @@ async function getMetadataForPath(path: string): Promise<SeoMetadata> {
     const staticRoutes = ['about-us', 'careers', 'contact-us', 'terms', 'privacy-policy', 'faq', 'properties', 'blog', 'tools', 'guides', 'nri-services', 'all-properties', 'teams', 'grid-score-explained'];
     const slug = path.split('/')[1];
     if (slug && !staticRoutes.includes(slug)) {
-      const { data: seoPage, error } = await supabase
+      const { data: seoPage, error } = await fetchWithTimeout(supabase
         .from('seo_landing_pages')
         .select('*')
         .eq('slug', slug)
         .eq('is_active', true)
-        .single();
+        .single());
 
       if (seoPage && !error) {
         return {

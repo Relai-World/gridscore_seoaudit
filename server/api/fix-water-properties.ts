@@ -64,7 +64,7 @@ export async function fixWaterProperties(req: Request, res: Response) {
             );
             
             if (response.ok) {
-              const data = await response.json();
+              const data: any = await response.json();
               if (data.status === 'OK' && data.results.length > 0) {
                 const result = data.results[0];
                 const newLat = result.geometry.location.lat;

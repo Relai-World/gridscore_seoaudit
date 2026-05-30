@@ -483,7 +483,7 @@ class ZohoSustainableTokenManager {
     if (!this.tokenData) {
       console.log('❌ No token data available, attempting recovery...');
       const recovered = await this.recoverTokens();
-      if (!recovered) {
+      if (!recovered || !this.tokenData) {
         throw new Error('No valid tokens available. Please provide new authorization code.');
       }
     }
@@ -508,7 +508,7 @@ class ZohoSustainableTokenManager {
       }
     }
     
-    return this.tokenData.access_token;
+    return this.tokenData!.access_token;
   }
 
   // Public method to set new tokens

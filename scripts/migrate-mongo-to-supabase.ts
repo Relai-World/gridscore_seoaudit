@@ -28,7 +28,7 @@ async function migrate() {
 
         // Count Supabase rows
         const { count, error: countError } = await supabase
-            .from('unified_data_DataType_Raghu')
+            .from('"unified_data_DataType_Raghu"')
             .select('*', { count: 'exact', head: true });
 
         if (countError) {
@@ -41,7 +41,7 @@ async function migrate() {
         // Optional: Truncate table for fresh start if argument provided
         if (process.argv.includes('--clean')) {
             console.log('🧹 Cleaning existing data...');
-            const { error: deleteError } = await supabase.from('unified_data_DataType_Raghu').delete().neq('id', 0); // Delete all rows
+            const { error: deleteError } = await supabase.from('"unified_data_DataType_Raghu"').delete().neq('id', 0); // Delete all rows
             if (deleteError) {
                 console.error('❌ Error clearing table:', deleteError);
             } else {
@@ -62,7 +62,7 @@ async function migrate() {
         // If NOT cleaning, we check for existing Max ID to append
         if (!process.argv.includes('--clean') && count && count > 0) {
             const { data: maxIdData } = await supabase
-                .from('unified_data_DataType_Raghu')
+                .from('"unified_data_DataType_Raghu"')
                 .select('id')
                 .order('id', { ascending: false })
                 .limit(1);
@@ -189,7 +189,7 @@ async function migrate() {
             }
 
             if (rowsToInsert.length > 0) {
-                const { error } = await supabase.from('unified_data_DataType_Raghu').insert(rowsToInsert);
+                .from('"unified_data_DataType_Raghu"').insert(rowsToInsert)
                 if (error) {
                     console.error(`\n❌ Batch error inserting ${rowsToInsert.length} rows:`, error);
                     errorCount += batchItems.length;

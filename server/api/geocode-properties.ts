@@ -61,7 +61,7 @@ function loadGeocodeCacheFromDisk(): void {
 function saveGeocodeCacheToDisk(): void {
   try {
     const cacheObj: Record<string, CacheEntry> = {};
-    for (const [key, value] of geocodeCache.entries()) {
+    for (const [key, value] of Array.from(geocodeCache.entries())) {
       cacheObj[key] = value;
     }
     fs.writeFileSync(GEOCODE_CACHE_FILE, JSON.stringify(cacheObj, null, 2), 'utf-8');
@@ -100,7 +100,7 @@ async function geocodeLocation(location: string): Promise<GeocodeResult | null> 
       return null;
     }
     
-    const data = await response.json();
+    const data: any = await response.json();
     
     if (data.status === 'OK' && data.results.length > 0) {
       const result = {
@@ -109,7 +109,7 @@ async function geocodeLocation(location: string): Promise<GeocodeResult | null> 
       };
       
       // Cache the result
-      geocodeCache.set(location, result);
+      geocodeCache.set(location, { result, timestamp: Date.now() });
       console.log(`Geocoded ${location}: ${result.lat}, ${result.lng}`);
       return result;
     } else {

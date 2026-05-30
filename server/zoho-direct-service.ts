@@ -229,7 +229,7 @@ export class ZohoDirectService {
   }
 
   private getLeadSourceForForm(formType: string): string {
-    const leadSources = {
+    const leadSources: Record<string, string> = {
       'contact_us': 'Contact Us Form',
       'pdf_download': 'PDF Download Form',
       'property_results': 'Property Results Inquiry',
@@ -257,7 +257,7 @@ export class ZohoDirectService {
 
   private getUpdatedLeadStatus(existingStatus: string, newStatus: string): string {
     // Define lead status hierarchy (higher values = more advanced)
-    const statusHierarchy = {
+    const statusHierarchy: Record<string, number> = {
       'Not Contacted': 1,
       'Contacted': 2,
       'Hot Lead': 3,

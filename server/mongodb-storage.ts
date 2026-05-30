@@ -344,10 +344,10 @@ export class MongoDBStorage implements IStorage {
       }
 
       // Sort by Google reviews count (highest to lowest), then by creation date as fallback
-      return await queryBuilder.sort({
+      return (await queryBuilder.sort({
         google_place_user_ratings_total: -1,
         createdAt: -1
-      });
+      })) as unknown as IProperty[];
     } catch (error) {
       console.error('Error getting all properties:', error);
       return [];

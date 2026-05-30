@@ -79,7 +79,7 @@ export async function getAirQualityFixed(req: Request, res: Response) {
       });
       
       if (response.ok) {
-        const data = await response.json();
+        const data: any = await response.json();
         
         if (data && data.indexes && data.indexes.length > 0) {
           const mainIndex = data.indexes[0];

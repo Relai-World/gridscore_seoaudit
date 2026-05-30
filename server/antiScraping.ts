@@ -10,6 +10,11 @@ export const createRateLimit = (windowMs: number = 15 * 60 * 1000, max: number =
     const now = Date.now();
     
     if (!requestCounts.has(ip)) {
+      // Prevent memory exhaustion
+      if (requestCounts.size > 100000) {
+        console.warn('Rate limiter requestCounts exceeded 100,000 entries. Clearing to prevent OOM.');
+        requestCounts.clear();
+      }
       requestCounts.set(ip, { count: 1, lastReset: now, blocked: false });
       return next();
     }
@@ -48,13 +53,13 @@ export const createRateLimit = (windowMs: number = 15 * 60 * 1000, max: number =
 };
 
 // Data obfuscation for suspicious requests
-export const obfuscatePropertyDataResponse = (data: any, req: Request): any => {
+export const obfuscatePropertyDataResponse = (data: Record<string, any>, req: Request): Record<string, any> => {
   // Check if request should receive obfuscated data
   if ((req as any).returnObfuscatedData) {
     if (Array.isArray(data.properties)) {
       return {
         ...data,
-        properties: data.properties.map((property: any) => ({
+        properties: data.properties.map((property: Record<string, any>) => ({
           ...property,
           projectName: `Property_${Math.random().toString(36).substr(2, 8)}`,
           developerName: `Builder_${Math.random().toString(36).substr(2, 6)}`,
@@ -115,19 +120,27 @@ export const analyzeRequestFingerprint = (req: Request): { score: number, reason
   });
   
   // Missing standard headers
+  const isApiRoute = req.path.startsWith('/api/');
+  
   if (!acceptHeader || acceptHeader === '*/*') {
-    score += 5;
-    reasons.push('Missing or generic Accept header');
+    if (!isApiRoute) {
+      score += 5;
+      reasons.push('Missing or generic Accept header');
+    }
   }
   
   if (!acceptLanguage) {
-    score += 3;
-    reasons.push('Missing Accept-Language header');
+    if (!isApiRoute) {
+      score += 3;
+      reasons.push('Missing Accept-Language header');
+    }
   }
   
   if (!acceptEncoding || !acceptEncoding.includes('gzip')) {
-    score += 3;
-    reasons.push('Missing or unusual Accept-Encoding header');
+    if (!isApiRoute) {
+      score += 3;
+      reasons.push('Missing or unusual Accept-Encoding header');
+    }
   }
   
   // Check for automation headers
@@ -142,7 +155,7 @@ export const analyzeRequestFingerprint = (req: Request): { score: number, reason
   });
   
   // Request timing analysis
-  const clientTime = req.headers['x-client-time'];
+  const clientTime = req.headers['x-client-time'] as string;
   if (clientTime) {
     const timeDiff = Math.abs(Date.now() - parseInt(clientTime));
     if (timeDiff > 60000) { // More than 1 minute difference
@@ -155,7 +168,7 @@ export const analyzeRequestFingerprint = (req: Request): { score: number, reason
 };
 
 // Advanced rate limiting with fingerprinting
-export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: number = 15) => {
+export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: number = 100) => {
   const requestData = new Map<string, { 
     count: number, 
     lastReset: number, 
@@ -164,15 +177,34 @@ export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: n
     suspicionScore: number
   }>();
   
+  // Clean up interval for this specific rate limiter to prevent memory leak
+  setInterval(() => {
+    const now = Date.now();
+    const maxAge = 2 * 60 * 60 * 1000; // 2 hours
+    const keysToDelete: string[] = [];
+    requestData.forEach((data, ip) => {
+      if (now - data.lastReset > maxAge) {
+        keysToDelete.push(ip);
+      }
+    });
+    keysToDelete.forEach(ip => requestData.delete(ip));
+  }, 60 * 60 * 1000);
+  
   return (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
-    const fingerprint = req.headers['x-browser-fingerprint'] || 'unknown';
+    const fingerprint = (req.headers['x-browser-fingerprint'] as string) || 'unknown';
     const now = Date.now();
     
     // Analyze request fingerprint
     const analysis = analyzeRequestFingerprint(req);
     
     if (!requestData.has(ip)) {
+      // Prevent memory exhaustion
+      if (requestData.size > 100000) {
+        console.warn('Advanced rate limiter requestData exceeded 100,000 entries. Clearing to prevent OOM.');
+        requestData.clear();
+      }
+      
       requestData.set(ip, { 
         count: 1, 
         lastReset: now, 
@@ -182,7 +214,7 @@ export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: n
       });
       
       // If high suspicion score, apply immediate restrictions - LOWER THRESHOLD
-      if (analysis.score >= 10) {
+      if (analysis.score >= 20) {
         console.warn(`High suspicion request from ${ip}: ${analysis.reasons.join(', ')}`);
         return res.status(429).json({ 
           error: 'Access temporarily restricted',
@@ -207,7 +239,7 @@ export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: n
     data.suspicionScore += analysis.score;
     
     // Check if IP is blocked
-    if (data.blocked || data.suspicionScore >= 50) {
+    if (data.blocked || data.suspicionScore >= 100) {
       return res.status(429).json({ 
         error: 'Access blocked due to suspicious activity',
         retryAfter: Math.ceil((windowMs - (now - data.lastReset)) / 1000),
@@ -218,7 +250,7 @@ export const createAdvancedRateLimit = (windowMs: number = 5 * 60 * 1000, max: n
     data.count++;
     
     // Dynamic rate limiting based on suspicion score
-    const dynamicMax = Math.max(10, max - Math.floor(data.suspicionScore / 2));
+    const dynamicMax = Math.max(30, max - Math.floor(data.suspicionScore / 3));
     
     // Block if limit exceeded
     if (data.count > dynamicMax) {
@@ -256,9 +288,10 @@ export const validateUserAgent = (req: Request, res: Response, next: NextFunctio
   const userAgent = req.headers['user-agent'];
   
   // Allow admin routes, website pages, and encrypted endpoints to have relaxed validation
-  if (req.path.startsWith('/api/admin/') || req.path.startsWith('/admin/') || 
-      (!req.path.startsWith('/api/') && req.method === 'GET') ||
-      req.path === '/api/encrypted-properties' || req.path === '/api/decode-property') {
+  if (req.path.startsWith('/api/admin/') || req.path.startsWith('/admin/') ||
+        (!req.path.startsWith('/api/') && req.method === 'GET') ||
+        req.path === '/api/encrypted-properties' || req.path === '/api/decode-property' ||
+        req.headers.host?.includes('chrome-extension')) {
     // For encrypted endpoints, just check basic user agent
     if (req.path.includes('encrypted') || req.path.includes('decode')) {
       if (!userAgent || userAgent.length < 10) {
@@ -281,7 +314,7 @@ export const validateUserAgent = (req: Request, res: Response, next: NextFunctio
     'java/', 'ruby', 'php/', 'perl', 'python', 'bot', 'crawler', 'spider',
     'postman', 'insomnia', 'thunder client', 'requests-html', 'mechanize',
     'browser_cookie3', 'selenium', 'playwright', 'puppeteer', 'headless'
-  ];
+  ]; // Retained for API bots; UI browsers send standard agents
   
   const isBlocked = blockedAgents.some(agent => 
     userAgent.toLowerCase().includes(agent.toLowerCase())
@@ -305,6 +338,11 @@ export const analyzeRequestPattern = (req: Request, res: Response, next: NextFun
   const shortInterval = 5 * 1000; // 5 seconds
   
   if (!requestCounts.has(ip)) {
+    // Prevent memory exhaustion
+    if (requestCounts.size > 100000) {
+      console.warn('analyzeRequestPattern requestCounts exceeded 100,000 entries. Clearing to prevent OOM.');
+      requestCounts.clear();
+    }
     requestCounts.set(ip, { count: 1, lastReset: now, blocked: false });
     return next();
   }

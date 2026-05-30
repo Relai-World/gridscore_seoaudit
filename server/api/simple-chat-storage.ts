@@ -198,7 +198,7 @@ class SimpleChatStorage {
     const now = Date.now();
     let removedCount = 0;
     
-    for (const [id, conversation] of this.conversations.entries()) {
+    for (const [id, conversation] of Array.from(this.conversations.entries())) {
       if (now - conversation.updatedAt.getTime() > this.CACHE_EXPIRATION) {
         this.conversations.delete(id);
         this.messagesByConversation.delete(id);

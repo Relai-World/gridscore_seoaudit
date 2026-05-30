@@ -96,41 +96,7 @@ export async function geocodeLocation(location: string): Promise<{lat: number, l
   }
 }
 
-// Google Maps Reverse Geocoding: Get area names from lat/lng
-export async function getLocationFromCoordinates(latitude: number, longitude: number): Promise<string[]> {
-  if (!latitude || !longitude || latitude === 0 || longitude === 0) {
-    return [];
-  }
-  try {
-    // First try to get the API key from the new environment variable
-    let apiKey = process.env.GOOGLE_API_KEY;
-    // If not found, try the old environment variable name
-    if (!apiKey) {
-      apiKey = process.env.GOOGLE_API_KEY;
-    }
-    if (!apiKey) {
-      console.error('Google Maps API key not found for geocoding');
-      return [];
-    }
-    console.log('Using Google Maps API key for geocoding');
-    console.log(`Geocoding coordinates: ${latitude},${longitude}`);
-    const response = await axios.get(
-      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
-    );
-    if (response.data.status !== 'OK') {
-      console.error('Geocoding API error:', response.data.status);
-      return [];
-    }
-    const results = response.data.results;
-    console.log('Google reverse geocode API results:', JSON.stringify(results, null, 2));
-    if (!results || results.length === 0) {
-      console.log('No results from geocoding API');
-      return [];
-    }
-    // Extract only area names from address components
-    const areas: string[] = [];
-    const allPotentialAreas: string[] = [];
-    // Known major areas in Hyderabad (used for area extraction)
+// Known major areas in Hyderabad (used for area extraction)
 const MAJOR_AREAS: string[] = [
   'Gachibowli',
   'Financial District',
@@ -170,7 +136,42 @@ function isKnownArea(name: string): boolean {
   // Return true if the provided name matches any known major area (case‑insensitive)
   return MAJOR_AREAS.some(area => name.toLowerCase().includes(area.toLowerCase()));
 }
-    // Step 1: Try to match with known major areas first
+
+// Google Maps Reverse Geocoding: Get area names from lat/lng
+export async function getLocationFromCoordinates(latitude: number, longitude: number): Promise<string[]> {
+  if (!latitude || !longitude || latitude === 0 || longitude === 0) {
+    return [];
+  }
+  try {
+    // First try to get the API key from the new environment variable
+    let apiKey = process.env.GOOGLE_API_KEY;
+    // If not found, try the old environment variable name
+    if (!apiKey) {
+      apiKey = process.env.GOOGLE_API_KEY;
+    }
+    if (!apiKey) {
+      console.error('Google Maps API key not found for geocoding');
+      return [];
+    }
+    console.log('Using Google Maps API key for geocoding');
+    console.log(`Geocoding coordinates: ${latitude},${longitude}`);
+    const response = await axios.get(
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
+    );
+    if (response.data.status !== 'OK') {
+      console.error('Geocoding API error:', response.data.status);
+      return [];
+    }
+    const results = response.data.results;
+    console.log('Google reverse geocode API results:', JSON.stringify(results, null, 2));
+    if (!results || results.length === 0) {
+      console.log('No results from geocoding API');
+      return [];
+    }
+    // Extract only area names from address components
+    const areas: string[] = [];
+    const allPotentialAreas: string[] = [];
+        // Step 1: Try to match with known major areas first
     for (const result of results) {
       for (const component of result.address_components) {
         const componentName = component.long_name;

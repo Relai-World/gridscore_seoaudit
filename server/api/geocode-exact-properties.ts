@@ -31,7 +31,7 @@ async function geocodePropertyLocation(projectName: string, location: string): P
       return null;
     }
     
-    const data = await response.json();
+    const data: any = await response.json();
     
     if (data.status === 'OK' && data.results.length > 0) {
       const result = {

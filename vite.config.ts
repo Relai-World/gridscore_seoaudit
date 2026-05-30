@@ -117,7 +117,7 @@ export default defineConfig(async () => {
       emptyOutDir: true,
       rollupOptions: {
         output: {
-          assetFileNames: (assetInfo) => {
+          assetFileNames: (assetInfo: any) => {
             if (assetInfo.name && assetInfo.name.endsWith('.woff2')) {
               return 'assets/[name][extname]';
             }

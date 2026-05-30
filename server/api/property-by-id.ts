@@ -287,7 +287,7 @@ export async function getPropertyById(req: Request, res: Response) {
       // --- BHK summary for overview card ---
       BHK: (property as any).BHK || (property as any).bhk || (
         configurations.length > 0
-          ? [...new Set(configurations.map((c: any) => c.type).filter(Boolean))].join(', ')
+          ? Array.from(new Set(configurations.map((c: any) => c.type).filter(Boolean))).join(', ')
           : null
       ),
     };

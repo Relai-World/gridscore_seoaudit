@@ -47,7 +47,7 @@ async function getExactPropertyLocation(projectName: string, builderName: string
       return null;
     }
     
-    const data = await response.json();
+    const data: any = await response.json();
     
     if (data.status === 'OK' && data.results.length > 0) {
       const result = data.results[0];
@@ -73,7 +73,7 @@ async function getExactPropertyLocation(projectName: string, builderName: string
       });
       
       if (fallbackResponse.ok) {
-        const fallbackData = await fallbackResponse.json();
+        const fallbackData: any = await fallbackResponse.json();
         if (fallbackData.status === 'OK' && fallbackData.results.length > 0) {
           const result = fallbackData.results[0];
           

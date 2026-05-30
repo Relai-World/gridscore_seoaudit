@@ -385,7 +385,7 @@ class ZohoPersistentTokenManager {
     if (!this.tokenData) {
       console.log('❌ No token data available, attempting recovery...');
       const recovered = await this.recoverTokens();
-      if (!recovered) {
+      if (!recovered || !this.tokenData) {
         throw new Error('No tokens available. Please generate new tokens using the admin interface.');
       }
     }
@@ -407,7 +407,7 @@ class ZohoPersistentTokenManager {
       }
     }
     
-    return this.tokenData.access_token;
+    return this.tokenData!.access_token;
   }
 
   // Public method to add new tokens

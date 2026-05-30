@@ -134,7 +134,7 @@ export class SupabaseUnifiedStorage {
 
             // First, let's test with a simple count query to verify we can access the table
             console.log('🔍 Step 1: Testing table access with count query...');
-            const countTest = await supabase.from('unified_data_DataType_Raghu').select('*', { count: 'exact', head: true });
+            const countTest = await supabase.from('unified_data_datatype_raghu').select('id', { count: 'exact' });
 
             console.log('🔍 Count test response:', {
                 count: countTest.count,
@@ -156,7 +156,7 @@ export class SupabaseUnifiedStorage {
 
             // Also try a simple select with limit 1 to see if we can read data
             console.log('🔍 Step 2: Testing data read with limit 1...');
-            let sampleTest = await supabase.from('unified_data_DataType_Raghu').select('id, projectname').limit(1);
+            let sampleTest = await supabase.from('unified_data_datatype_raghu').select('id, projectname').limit(1);
 
             // Try to list tables to verify we're in the right database
             console.log('🔍 Step 3: Checking if table exists in information_schema...');
@@ -166,7 +166,7 @@ export class SupabaseUnifiedStorage {
             if (tableCheck.error) {
                 console.log('   Table check error (expected):', tableCheck.error.code, tableCheck.error.message);
                 // If we get a "relation does not exist" error, it means we CAN query the database
-                // So if unified_data_DataType_Raghu returns 0 rows with NO error, the table exists but is empty
+                // So if unified_data_datatype_raghu returns 0 rows with NO error, the table exists but is empty
             }
             if (sampleTest.error) {
                 console.error('❌ Sample query ERROR:', sampleTest.error);
@@ -188,7 +188,7 @@ export class SupabaseUnifiedStorage {
                 console.error('📊 DIAGNOSIS:');
                 console.error('   Connected to:', supabaseConfig.url);
                 console.error('   Query executed successfully (no errors)');
-                console.error('   But unified_data_DataType_Raghu table has 0 rows');
+                console.error('   But unified_data_datatype_raghu table has 0 rows');
                 console.error('');
                 console.error('   This means either:');
                 console.error('   1. ❌ This is the WRONG Supabase project');
@@ -198,7 +198,7 @@ export class SupabaseUnifiedStorage {
                 console.error('');
                 console.error('✅ VERIFICATION STEPS:');
                 console.error('   1. Open Supabase dashboard: https://supabase.com/dashboard');
-                console.error('   2. Find the project that shows 8,630 records in unified_data_DataType_Raghu');
+                console.error('   2. Find the project that shows 8,630 records in unified_data_datatype_raghu');
                 console.error('   3. Click on that project → Settings → API');
                 console.error('   4. Copy the "Project URL"');
                 console.error('   5. Compare it with:', supabaseConfig.url);
@@ -219,7 +219,7 @@ export class SupabaseUnifiedStorage {
 
             while (hasMore) {
                 // Build the query for this batch
-                let batchQuery = supabase.from('unified_data_DataType_Raghu').select('*');
+                let batchQuery = supabase.from('unified_data_datatype_raghu').select('*');
 
                 // Re-apply search filter if it exists
                 if (filters?.search) {
@@ -234,7 +234,7 @@ export class SupabaseUnifiedStorage {
                 const { data, error, count } = await batchQuery;
 
                 if (error) {
-                    console.error('❌ Supabase error fetching unified_data_DataType_Raghu:', error);
+                    console.error('❌ Supabase error fetching unified_data_datatype_raghu:', error);
                     console.error('Error code:', error.code);
                     console.error('Error message:', error.message);
                     console.error('Error details:', JSON.stringify(error, null, 2));
@@ -257,7 +257,7 @@ export class SupabaseUnifiedStorage {
                         console.error('Attempting test query without filters...');
 
                         // Try a simple test query
-                        const testQuery = supabase.from('unified_data_DataType_Raghu').select('id').limit(1);
+                        const testQuery = supabase.from('unified_data_datatype_raghu').select('id').limit(1);
                         const testResult = await testQuery;
                         console.log('Test query result:', {
                             data: testResult.data?.length || 0,
@@ -310,7 +310,7 @@ export class SupabaseUnifiedStorage {
         try {
             // Count total rows (Scanned Properties)
             const { count: totalCount, error: totalError } = await supabase
-                .from('unified_data_DataType_Raghu')
+                .from('unified_data_datatype_raghu')
                 .select('*', { count: 'exact', head: true });
 
             if (totalError) throw totalError;
@@ -323,7 +323,7 @@ export class SupabaseUnifiedStorage {
 
             while (hasMore) {
                 const { data, error } = await supabase
-                    .from('unified_data_DataType_Raghu')
+                    .from('"unified_data_DataType_Raghu"')
                     .select('rera_number')
                     .range(offset, offset + batchSize - 1);
 
@@ -361,7 +361,7 @@ export class SupabaseUnifiedStorage {
             const numericId = /^\d+$/.test(id) ? parseInt(id, 10) : id;
             // First, fetch the specific property by ID
             const { data: propertyData, error: propertyError } = await supabase
-                .from('unified_data_DataType_Raghu')
+                .from('"unified_data_DataType_Raghu"')
                 .select('*')
                 .eq('id', numericId)
                 .single();
@@ -388,7 +388,7 @@ export class SupabaseUnifiedStorage {
 
             // Build query to find all configurations of this project
             let allConfigsQuery = supabase
-                .from('unified_data_DataType_Raghu')
+                .from('"unified_data_DataType_Raghu"')
                 .select('*')
                 .eq('projectname', projectName || '')
                 .eq('buildername', builderName || '');

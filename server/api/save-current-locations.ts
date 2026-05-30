@@ -19,6 +19,7 @@ export async function saveCurrentLocations(req: Request, res: Response) {
       
       // Fix the specific problematic property that's in New York
       if (property.projectName === 'Greenwood Heights' && 
+          property.latitude !== undefined && property.longitude !== undefined &&
           property.latitude > 40 && property.longitude < -70) {
         // Set to a default Secunderabad location for this property
         lat = 17.4399295;

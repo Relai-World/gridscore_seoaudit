@@ -59,7 +59,7 @@ async function getPropertyGoogleRating(projectName: string, location: string): P
       };
     }
     
-    const data = await response.json();
+    const data: any = await response.json();
     
     if (data.status === 'OK' && data.results.length > 0) {
       const place = data.results[0] as GooglePlaceResult;
